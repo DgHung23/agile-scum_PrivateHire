@@ -26,7 +26,8 @@ function e($value): string
 function base_path(): string
 {
     $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-    $dir = rtrim(dirname($script), '/');
+    // dirname() returns "\" on Windows for a root script, so normalise the slashes.
+    $dir = rtrim(str_replace('\\', '/', dirname($script)), '/');
     return $dir === '.' ? '' : $dir;
 }
 
