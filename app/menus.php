@@ -1,0 +1,13 @@
+<?php
+/**
+ * Staff app menu for each role. Each role sees only its own screens (US-61, NFR-01);
+ * the router checks the role again on the server for every page.
+ * Format: role => [ [label, path], ... ]
+ */
+return [
+    'callcentre' => [],
+    'control'    => [],
+    'driver'     => [],
+    'manager'    => [],
+    'admin'      => [],
+];
