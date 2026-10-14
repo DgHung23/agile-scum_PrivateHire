@@ -277,7 +277,7 @@ CREATE TABLE outstanding_balances (
     booking_id  INT UNSIGNED NOT NULL,
     reason      ENUM('cancel_fee','no_show','failed_charge','disruptive') NOT NULL,
     amount      DECIMAL(8,2) NOT NULL,
-    status      ENUM('open','paid') NOT NULL DEFAULT 'open',
+    status      ENUM('open','paid','waived') NOT NULL DEFAULT 'open',
     created_at  DATETIME NOT NULL,
     paid_at     DATETIME NULL,
     payment_id  INT UNSIGNED NULL UNIQUE,
@@ -336,6 +336,46 @@ CREATE TABLE audit_logs (
     reason         VARCHAR(255) NULL,
     details        JSON NULL,
     created_at     DATETIME NOT NULL
+) ENGINE=InnoDB;
+
+-- US-37, US-38: every amendment keeps the old and new values and the price difference (I7, F8, I10).
+CREATE TABLE booking_changes (
+    change_id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    booking_id          INT UNSIGNED NOT NULL,
+    changed_by_staff_id INT UNSIGNED NULL,
+    change_type         ENUM('customer_amend','staff_amend','flight_delay') NOT NULL,
+    reason              VARCHAR(255) NULL,
+    old_values          JSON NOT NULL,
+    new_values          JSON NOT NULL,
+    price_difference    DECIMAL(8,2) NOT NULL DEFAULT 0,
+    created_at          DATETIME NOT NULL,
+    CONSTRAINT fk_change_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id),
+    CONSTRAINT fk_change_staff FOREIGN KEY (changed_by_staff_id) REFERENCES staff_accounts(staff_id)
+) ENGINE=InnoDB;
+
+-- US-34, US-66: a driver reports an incident in one of three groups; Control Centre handles it (H10, M6).
+CREATE TABLE incidents (
+    incident_id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    booking_id               INT UNSIGNED NOT NULL,
+    leg_id                   INT UNSIGNED NULL,
+    driver_id                INT UNSIGNED NOT NULL,
+    vehicle_id               INT UNSIGNED NULL,
+    incident_group           ENUM('driver','vehicle','customer') NOT NULL,
+    reason                   VARCHAR(100) NOT NULL,
+    booking_status_at_report ENUM('confirmed','driver_assigned','en_route','arrived','on_board','completed','cancelled','no_show') NOT NULL,
+    reported_at              DATETIME NOT NULL,
+    video_ref                VARCHAR(255) NULL,
+    evidence_due_at          DATETIME NULL,
+    evidence_attached_at     DATETIME NULL,
+    handled_by_staff_id      INT UNSIGNED NULL,
+    resolution               ENUM('replaced','customer_closed','refunded_no_evidence') NULL,
+    resolved_at              DATETIME NULL,
+    KEY idx_incident_driver (driver_id),
+    CONSTRAINT fk_incident_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id),
+    CONSTRAINT fk_incident_leg FOREIGN KEY (leg_id) REFERENCES booking_legs(leg_id),
+    CONSTRAINT fk_incident_driver FOREIGN KEY (driver_id) REFERENCES drivers(driver_id),
+    CONSTRAINT fk_incident_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(vehicle_id),
+    CONSTRAINT fk_incident_staff FOREIGN KEY (handled_by_staff_id) REFERENCES staff_accounts(staff_id)
 ) ENGINE=InnoDB;
 
 -- Prototype settings (simulated clock offset and similar). Not part of the ERD.
