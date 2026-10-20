@@ -162,7 +162,7 @@ final class FareCalculator
 
     private function factorText(string $cab, int $factor): string
     {
-        return $factor === 100 ? '' : sprintf(' (%s x%s)', ucfirst(strtolower($cab)), rtrim(rtrim(number_format($factor / 100, 2), '0'), '.'));
+        return $factor === 100 ? '' : sprintf(' (%s x%s)', $cab === 'MPV' ? 'MPV' : ucfirst(strtolower($cab)), rtrim(rtrim(number_format($factor / 100, 2), '0'), '.'));
     }
 
     private function num(float $n): string
