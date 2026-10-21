@@ -13,6 +13,9 @@ $router->post('/register', [App\Controllers\RegisterController::class, 'submit']
 $router->get('/register/verify', [App\Controllers\RegisterController::class, 'verifyForm']);
 $router->post('/register/verify', [App\Controllers\RegisterController::class, 'verify']);
 $router->post('/register/resend', [App\Controllers\RegisterController::class, 'resend']);
+$router->get('/login', [App\Controllers\LoginController::class, 'form']);
+$router->post('/login', [App\Controllers\LoginController::class, 'submit']);
+$router->post('/logout', [App\Controllers\LoginController::class, 'logout']);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
