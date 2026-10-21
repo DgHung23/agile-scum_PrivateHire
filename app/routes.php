@@ -8,6 +8,11 @@ $router->get('/', [HomeController::class, 'index']);
 $router->get('/quote', [App\Controllers\QuoteController::class, 'form']);
 $router->post('/quote', [App\Controllers\QuoteController::class, 'submit']);
 $router->get('/quote/result', [App\Controllers\QuoteController::class, 'result']);
+$router->get('/register', [App\Controllers\RegisterController::class, 'form']);
+$router->post('/register', [App\Controllers\RegisterController::class, 'submit']);
+$router->get('/register/verify', [App\Controllers\RegisterController::class, 'verifyForm']);
+$router->post('/register/verify', [App\Controllers\RegisterController::class, 'verify']);
+$router->post('/register/resend', [App\Controllers\RegisterController::class, 'resend']);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
