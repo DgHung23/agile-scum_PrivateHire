@@ -16,6 +16,12 @@ $router->post('/register/resend', [App\Controllers\RegisterController::class, 'r
 $router->get('/login', [App\Controllers\LoginController::class, 'form']);
 $router->post('/login', [App\Controllers\LoginController::class, 'submit']);
 $router->post('/logout', [App\Controllers\LoginController::class, 'logout']);
+$router->get('/password/forgot', [App\Controllers\PasswordResetController::class, 'forgotForm']);
+$router->post('/password/forgot', [App\Controllers\PasswordResetController::class, 'forgot']);
+$router->get('/password/reset/{token}', [App\Controllers\PasswordResetController::class, 'resetForm']);
+$router->post('/password/reset/{token}', [App\Controllers\PasswordResetController::class, 'reset']);
+$router->get('/password/otp', [App\Controllers\PasswordResetController::class, 'otpForm']);
+$router->post('/password/otp', [App\Controllers\PasswordResetController::class, 'otp']);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
