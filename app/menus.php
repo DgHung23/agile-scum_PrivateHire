@@ -6,7 +6,9 @@
  */
 return [
     'callcentre' => [],
-    'control'    => [],
+    'control'    => [
+        ['Vehicles', '/control/vehicles'],
+    ],
     'driver'     => [],
     'manager'    => [],
     'admin'      => [],

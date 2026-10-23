@@ -29,6 +29,12 @@ $router->get('/staff/login', [App\Controllers\StaffAuthController::class, 'form'
 $router->post('/staff/login', [App\Controllers\StaffAuthController::class, 'submit']);
 $router->post('/staff/logout', [App\Controllers\StaffAuthController::class, 'logout']);
 $router->get('/staff', [App\Controllers\StaffAuthController::class, 'home'], $allStaff);
+$control = ['roles' => ['control']];
+$router->get('/control/vehicles', [App\Controllers\Control\VehicleController::class, 'index'], $control);
+$router->get('/control/vehicles/new', [App\Controllers\Control\VehicleController::class, 'create'], $control);
+$router->post('/control/vehicles', [App\Controllers\Control\VehicleController::class, 'store'], $control);
+$router->get('/control/vehicles/{id}/edit', [App\Controllers\Control\VehicleController::class, 'edit'], $control);
+$router->post('/control/vehicles/{id}', [App\Controllers\Control\VehicleController::class, 'update'], $control);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
