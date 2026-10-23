@@ -23,6 +23,13 @@ $router->post('/password/reset/{token}', [App\Controllers\PasswordResetControlle
 $router->get('/password/otp', [App\Controllers\PasswordResetController::class, 'otpForm']);
 $router->post('/password/otp', [App\Controllers\PasswordResetController::class, 'otp']);
 
+// ---- Staff app (each route lists the roles that may open it, N5) -------------------
+$allStaff = ['roles' => ['callcentre', 'control', 'driver', 'manager', 'admin']];
+$router->get('/staff/login', [App\Controllers\StaffAuthController::class, 'form']);
+$router->post('/staff/login', [App\Controllers\StaffAuthController::class, 'submit']);
+$router->post('/staff/logout', [App\Controllers\StaffAuthController::class, 'logout']);
+$router->get('/staff', [App\Controllers\StaffAuthController::class, 'home'], $allStaff);
+
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
 $router->post('/dev/clock', [App\Controllers\DevController::class, 'setClock']);

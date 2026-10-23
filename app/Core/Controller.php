@@ -8,9 +8,9 @@ abstract class Controller
     /** Layout used by this controller's pages. */
     protected string $layout = 'layouts/customer';
 
-    protected function view(string $view, array $data = []): void
+    protected function view(string $view, array $data = [], ?string $layout = null): void
     {
-        echo View::render($view, $data, $this->layout);
+        echo View::render($view, $data, $layout ?? $this->layout);
         Session::forget('_errors');
         Session::forget('_old');
     }
