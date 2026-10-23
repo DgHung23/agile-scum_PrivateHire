@@ -8,6 +8,7 @@ return [
     'callcentre' => [],
     'control'    => [
         ['Vehicles', '/control/vehicles'],
+        ['Drivers', '/control/drivers'],
     ],
     'driver'     => [],
     'manager'    => [],
