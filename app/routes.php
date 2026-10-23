@@ -35,6 +35,11 @@ $router->get('/control/vehicles/new', [App\Controllers\Control\VehicleController
 $router->post('/control/vehicles', [App\Controllers\Control\VehicleController::class, 'store'], $control);
 $router->get('/control/vehicles/{id}/edit', [App\Controllers\Control\VehicleController::class, 'edit'], $control);
 $router->post('/control/vehicles/{id}', [App\Controllers\Control\VehicleController::class, 'update'], $control);
+$router->get('/control/drivers', [App\Controllers\Control\DriverController::class, 'index'], $control);
+$router->get('/control/drivers/new', [App\Controllers\Control\DriverController::class, 'create'], $control);
+$router->post('/control/drivers', [App\Controllers\Control\DriverController::class, 'store'], $control);
+$router->get('/control/drivers/{id}/edit', [App\Controllers\Control\DriverController::class, 'edit'], $control);
+$router->post('/control/drivers/{id}', [App\Controllers\Control\DriverController::class, 'update'], $control);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
