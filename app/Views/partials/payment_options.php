@@ -8,6 +8,6 @@ $chosen = old('payment_option', $payment['options'][0] ?? '');
 <?php if (in_array('pay_driver', $payment['options'], true)): ?>
     <label class="check">
         <input type="radio" name="payment_option" value="pay_driver" <?= $chosen === 'pay_driver' ? 'checked' : '' ?>>
-        <span><b>Pay the driver</b> – cash or card in the car, <?= money($total) ?></span>
+        <span><b>Pay the driver</b> – cash or card in the car, <?= money($total) ?>. Your 15% online discount still applies.</span>
     </label>
 <?php endif; ?>
