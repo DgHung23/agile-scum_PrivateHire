@@ -22,6 +22,10 @@ $router->get('/password/reset/{token}', [App\Controllers\PasswordResetController
 $router->post('/password/reset/{token}', [App\Controllers\PasswordResetController::class, 'reset']);
 $router->get('/password/otp', [App\Controllers\PasswordResetController::class, 'otpForm']);
 $router->post('/password/otp', [App\Controllers\PasswordResetController::class, 'otp']);
+$customer = ['auth' => 'customer'];
+$router->get('/book', [App\Controllers\BookingController::class, 'show'], $customer);
+$router->post('/book', [App\Controllers\BookingController::class, 'confirm'], $customer);
+$router->get('/book/confirmed/{ref}', [App\Controllers\BookingController::class, 'confirmed'], $customer);
 
 // ---- Staff app (each route lists the roles that may open it, N5) -------------------
 $allStaff = ['roles' => ['callcentre', 'control', 'driver', 'manager', 'admin']];
