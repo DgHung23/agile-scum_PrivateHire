@@ -19,3 +19,4 @@ $GLOBALS['config'] = require BASE_PATH . '/config/config.php';
 date_default_timezone_set($GLOBALS['config']['timezone']);
 
 require APP_PATH . '/helpers.php';
+require APP_PATH . '/events.php';

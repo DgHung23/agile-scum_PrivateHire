@@ -78,9 +78,24 @@ final class Database
     }
 
     /** Run $fn inside one transaction; roll back on any exception. */
+    private static int $savepoint = 0;
+
     public static function transaction(callable $fn)
     {
         $pdo = self::pdo();
+        if ($pdo->inTransaction()) {
+            // Already inside a transaction (for example a test that rolls back): use a savepoint.
+            $sp = 'sp' . (++self::$savepoint);
+            $pdo->exec("SAVEPOINT $sp");
+            try {
+                $result = $fn($pdo);
+                $pdo->exec("RELEASE SAVEPOINT $sp");
+                return $result;
+            } catch (\Throwable $e) {
+                $pdo->exec("ROLLBACK TO SAVEPOINT $sp");
+                throw $e;
+            }
+        }
         $pdo->beginTransaction();
         try {
             $result = $fn($pdo);
