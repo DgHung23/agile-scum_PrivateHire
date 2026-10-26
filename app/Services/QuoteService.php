@@ -60,8 +60,9 @@ final class QuoteService
             $pickupAt = DateTimeImmutable::createFromFormat('Y-m-d H:i', trim(($in['date'] ?? '') . ' ' . ($in['time'] ?? ''))) ?: null;
             if (!$pickupAt) {
                 $errors['date'] = 'Enter the date and time of the pickup.';
-            } elseif ($pickupAt <= $now) {
-                $errors['date'] = 'The pickup must be in the future.';
+            } elseif ($err = BookingService::advanceWindowError($pickupAt, $now)) {
+                // C3: at least 30 minutes and at most 90 days ahead.
+                $errors['date'] = $err;
             }
         }
 
