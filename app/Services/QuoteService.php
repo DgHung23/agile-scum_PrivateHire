@@ -152,6 +152,22 @@ final class QuoteService
             $draft['airport_pickup'] = $service === 'airport' && $pickup['place_type'] === 'airport';
             $draft['airport_type'] = $pickup['airport_type'];
         }
+        if ($draft['airport_pickup']) {
+            // C6: an airport pickup needs the flight number; the pickup follows the landing time.
+            $flight = strtoupper(preg_replace('/\s+/', '', (string) ($in['flight_number'] ?? '')));
+            if ($flight === '') {
+                $errors['flight_number'] = 'Enter the flight number for an airport pickup.';
+            } elseif (!preg_match('/^[A-Z0-9]{2}[0-9]{1,4}[A-Z]?$/', $flight)) {
+                $errors['flight_number'] = 'Enter a flight number such as BA117.';
+            }
+            if (($in['when'] ?? '') === 'asap') {
+                $errors['date'] = 'For an airport pickup enter the date and time the flight lands.';
+            }
+            $draft['flight_number'] = $flight;
+            $draft['flight_type'] = $pickup['airport_type'];
+            // C1: Meet & greet only for an airport pickup.
+            $draft['meet_greet'] = !empty($in['meet_greet']);
+        }
         return $draft;
     }
 
