@@ -62,4 +62,16 @@ final class DevController extends Controller
         }
         $this->redirect('/dev');
     }
+
+    /** US-13: simulated flight tracking - the tester enters the real landing time (C6). */
+    public function setLanding(): void
+    {
+        $at = \DateTimeImmutable::createFromFormat('Y-m-d\TH:i', (string) $this->input('landed_at'));
+        if (!$at) {
+            Session::flash('error', 'Enter the landing date and time.');
+        } else {
+            Session::flash('success', \App\Services\FlightService::setLanding((int) $this->input('booking_id'), $at));
+        }
+        $this->redirect('/dev');
+    }
 }
