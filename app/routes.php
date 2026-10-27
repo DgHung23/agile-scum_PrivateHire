@@ -48,3 +48,4 @@ $router->post('/control/drivers/{id}', [App\Controllers\Control\DriverController
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
 $router->post('/dev/clock', [App\Controllers\DevController::class, 'setClock']);
+$router->post('/dev/landing', [App\Controllers\DevController::class, 'setLanding']);
