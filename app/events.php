@@ -7,3 +7,6 @@
  */
 
 use App\Core\Events;
+
+// US-23 Receive Booking Confirmation (G2)
+Events::listen('booking.confirmed', [App\Services\Notifier::class, 'bookingConfirmed']);
