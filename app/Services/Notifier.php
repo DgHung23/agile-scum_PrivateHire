@@ -1,0 +1,49 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Adapters\Messenger;
+use App\Core\Database;
+use App\Core\Money;
+use App\Models\Booking;
+
+/**
+ * Customer messages about a booking (section G). Each message goes by the channel chosen at
+ * booking (G1); phone and walk-in bookings, and customers without an email, get SMS.
+ */
+final class Notifier
+{
+    /** G2 / US-23: sent when a booking becomes Confirmed (online or by staff). */
+    public static function bookingConfirmed(int $bookingId): void
+    {
+        $b = Booking::find($bookingId);
+        $c = Database::one('SELECT * FROM customers WHERE customer_id = ?', [$b['customer_id']]);
+        $when = $b['booking_type'] === 'asap' ? 'as soon as possible (about ' . dt($b['pickup_at'], 'H:i') . ')' : dt($b['pickup_at'], 'D j M Y') . ' at ' . dt($b['pickup_at'], 'H:i');
+        $to = $b['service_type'] === 'daily_hire' ? 'Route: ' . $b['planned_itinerary'] : 'To: ' . $b['dropoff_address'];
+        $price = money(Money::toPence($b['total_amount'])) . ($b['payment_option'] === 'pay_driver' ? ' (pay the driver)' : ' (paid)');
+
+        $lines = [
+            'Booking ' . $b['booking_ref'] . ' is confirmed.',
+            'From: ' . $b['pickup_address'],
+            $to,
+            'When: ' . $when,
+            'Cab: ' . $b['cab_name'],
+            'Price: ' . $price,
+        ];
+        self::send($b, $c, 'Booking ' . $b['booking_ref'] . ' confirmed', $lines, 'booking_confirmed');
+    }
+
+    /** Send by the booking's channel: email only for online bookings that chose it (G1, B3). */
+    public static function send(array $b, array $c, string $subject, array $lines, string $type): void
+    {
+        $meta = ['customer_id' => $c['customer_id'], 'booking_id' => $b['booking_id'], 'type' => $type];
+        $useEmail = $b['channel'] === 'online' && $b['notify_channel'] === 'email' && $c['email'];
+        if ($useEmail) {
+            $body = "Hello {$c['full_name']},\n\n" . implode("\n", $lines) . "\n\nPrivateHire Cars";
+            Messenger::email($c['email'], $subject, $body, $meta);
+        } else {
+            Messenger::sms($c['mobile'], 'PrivateHire Cars: ' . implode(' ', $lines), $meta);
+        }
+    }
+}
