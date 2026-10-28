@@ -44,6 +44,7 @@ $router->get('/control/drivers/new', [App\Controllers\Control\DriverController::
 $router->post('/control/drivers', [App\Controllers\Control\DriverController::class, 'store'], $control);
 $router->get('/control/drivers/{id}/edit', [App\Controllers\Control\DriverController::class, 'edit'], $control);
 $router->post('/control/drivers/{id}', [App\Controllers\Control\DriverController::class, 'update'], $control);
+$router->get('/control/queue', [App\Controllers\Control\QueueController::class, 'index'], $control);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
