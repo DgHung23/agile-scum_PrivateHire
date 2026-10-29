@@ -22,6 +22,17 @@ booking system: a customer app and a staff app that share one back end and one d
    ```
    then open http://127.0.0.1:8000
 
+## Demo accounts (password for all: `Password123`)
+
+| App | Role | Log in with |
+|---|---|---|
+| Customer app | Customer (online) | `alice@example.test` or `07700 900201` |
+| Staff app (`/staff/login`) | Call Centre Staff | `callcentre@privatehire.test` |
+| Staff app | Control Centre | `control@privatehire.test` |
+| Staff app | Driver | `driver1@privatehire.test` ... `driver12@privatehire.test` |
+| Staff app | Manager | `manager@privatehire.test` |
+| Staff app | Admin | `admin@privatehire.test` |
+
 ## Run the tests
 
 ```
