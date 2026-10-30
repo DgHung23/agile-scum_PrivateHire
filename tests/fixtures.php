@@ -5,13 +5,17 @@ use App\Core\Database;
 
 /**
  * Database fixtures for integration tests. Tests run inside a transaction that is rolled back,
- * so the demo data is never changed.
+ * so the demo data is never changed. Bookings made while trying the app are removed inside the
+ * transaction first, so every test starts from the seeded fleet with no trips.
  */
 function with_rollback(callable $fn): void
 {
     $pdo = Database::pdo();
     $pdo->beginTransaction();
     try {
+        foreach (['notifications', 'booking_fees', 'outstanding_balances', 'payment_links', 'payments', 'booking_legs', 'bookings'] as $table) {
+            $pdo->exec("DELETE FROM $table" . ($table === 'notifications' ? ' WHERE booking_id IS NOT NULL' : ''));
+        }
         $fn();
     } finally {
         if ($pdo->inTransaction()) {
