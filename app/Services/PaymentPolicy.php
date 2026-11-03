@@ -8,7 +8,8 @@ use App\Core\Database;
 use App\Core\Money;
 
 /**
- * Which payment options a customer may choose for a new booking.
+ * Which payment options a customer may choose for a new booking: prepay by card (US-17) is
+ * always offered.
  *
  * US-19 Choose Pay the Driver (F2): cash or card in the car, still with the 15% online discount.
  * Hidden when the customer must prepay (I9: 3 or more late cancellations or No-shows in the last
@@ -53,15 +54,12 @@ final class PaymentPolicy
         } else {
             $options[] = 'pay_driver';
         }
-        if (!$options) {
-            $message .= ' Online card payment is not available yet, so please call us to book.';
-        }
         return ['options' => $options, 'message' => trim($message), 'strikes' => $strikes, 'owed' => $owed];
     }
 
-    /** Prepayment methods offered online. */
+    /** Prepayment methods offered online: card (US-17). */
     private static function prepayOptions(): array
     {
-        return [];
+        return ['card'];
     }
 }
