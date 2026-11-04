@@ -19,7 +19,7 @@
 
         <div class="card">
             <h2>Payment</h2>
-            <?= \App\Core\View::partial('partials/payment_options', ['payment' => $payment, 'total' => $draft['quote']['total']]) ?>
+            <?= \App\Core\View::partial('partials/payment_options', ['payment' => $payment, 'total' => $draft['quote']['total'], 'cards' => $cards]) ?>
             <?= error_for('payment_option') ?>
         </div>
 
