@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Adapters\CardGateway;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Session;
 use App\Models\Booking;
 use App\Services\BookingService;
+use App\Services\CardPayment;
 use App\Services\PaymentPolicy;
 
 /** US-12 Book a Ride: the customer confirms the quoted journey (log-in required, A4). */
@@ -26,6 +28,7 @@ final class BookingController extends Controller
             'draft'    => $draft,
             'customer' => $customer,
             'payment'  => PaymentPolicy::forCustomer((int) $customer['customer_id']),
+            'cards'    => CardPayment::savedCards((int) $customer['customer_id']),
         ]);
     }
 
@@ -50,14 +53,50 @@ final class BookingController extends Controller
             $this->back('/book', $errors, $_POST);
         }
 
-        $result = (new BookingService())->create($draft, (int) $customer['customer_id'], [
+        $opts = [
             'channel'        => 'online',
             'notify_channel' => $notify,
-            'payment_option' => $option,
-        ]);
+            'payment_option' => $option === 'card' ? 'prepay' : 'pay_driver',
+        ];
+
+        $auth = null;
+        $card = null;
+        if ($option === 'card') {
+            // US-17: the bank checks the card and holds the amount (F1).
+            $card = CardPayment::fromForm($_POST, (int) $customer['customer_id']);
+            if (!$card['ok']) {
+                $this->back('/book', $card['errors'], $_POST);
+            }
+            $hold = CardGateway::authorise($card['token'], $draft['quote']['total']);
+            if (!$hold['ok']) {
+                // F4: no booking; everything entered is kept to retry or change the method.
+                $this->back('/book', ['card_number' => $hold['message']], $_POST);
+            }
+            $auth = $hold['auth'];
+            $opts['payment_method'] = 'card';
+            $opts['payment_token'] = $card['token'];
+            // Taken only after the second availability check (D3, F1).
+            $opts['charge'] = function (int $bookingId, int $amount) use ($auth, $card) {
+                $cap = CardGateway::capture($auth);
+                if (!$cap['ok']) {
+                    return $cap['message'];
+                }
+                CardPayment::recordPayment($bookingId, $card['card_id'], 'fare', $amount, 'succeeded', $cap['ref']);
+                return null;
+            };
+        }
+
+        $result = (new BookingService())->create($draft, (int) $customer['customer_id'], $opts);
         if (!$result['ok']) {
+            if ($auth) {
+                CardGateway::void($auth);
+            }
             Session::flash('error', $result['message']);
             $this->redirect('/quote/result');
+        }
+
+        if ($card && !$card['card_id'] && !empty($_POST['save_card'])) {
+            CardPayment::saveCard((int) $customer['customer_id'], $card['new']);
         }
 
         Session::forget('draft');
