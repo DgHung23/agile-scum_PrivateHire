@@ -24,7 +24,7 @@ abstract class Controller
     /** Go back to a form with field errors and the old input kept (DoD S10). */
     protected function back(string $path, array $errors, array $old = []): void
     {
-        unset($old['password'], $old['password_confirm'], $old['_csrf'], $old['card_number'], $old['cvv']);
+        unset($old['password'], $old['password_confirm'], $old['_csrf'], $old['card_number'], $old['card_cvv'], $old['card_expiry'], $old['cvv']);
         Session::set('_errors', $errors);
         Session::set('_old', $old);
         $this->redirect($path);
