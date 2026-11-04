@@ -47,6 +47,9 @@ $router->post('/control/drivers/{id}', [App\Controllers\Control\DriverController
 $router->get('/control/queue', [App\Controllers\Control\QueueController::class, 'index'], $control);
 $router->get('/control/bookings/{id}/assign', [App\Controllers\Control\AssignController::class, 'form'], $control);
 $router->post('/control/bookings/{id}/assign', [App\Controllers\Control\AssignController::class, 'assign'], $control);
+$driver = ['roles' => ['driver']];
+$router->get('/driver', [App\Controllers\Driver\TripController::class, 'index'], $driver);
+$router->get('/driver/trips/{id}', [App\Controllers\Driver\TripController::class, 'show'], $driver);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
