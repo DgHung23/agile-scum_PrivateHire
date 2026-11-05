@@ -11,7 +11,9 @@ return [
         ['Vehicles', '/control/vehicles'],
         ['Drivers', '/control/drivers'],
     ],
-    'driver'     => [],
+    'driver'     => [
+        ['My trips', '/driver'],
+    ],
     'manager'    => [],
     'admin'      => [],
 ];
