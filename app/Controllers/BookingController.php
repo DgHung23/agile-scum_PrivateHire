@@ -5,9 +5,11 @@ namespace App\Controllers;
 
 use App\Adapters\CardGateway;
 use App\Core\Auth;
+use App\Core\Clock;
 use App\Core\Controller;
 use App\Core\Session;
 use App\Models\Booking;
+use App\Services\AvailabilityService;
 use App\Services\BookingService;
 use App\Services\CardPayment;
 use App\Services\PaymentPolicy;
@@ -92,6 +94,14 @@ final class BookingController extends Controller
                 CardGateway::void($auth);
             }
             Session::flash('error', $result['message']);
+            if ($result['message'] === BookingService::TAKEN) {
+                // TC-06, TC-07: show the alternatives for the journey (D2).
+                $start = $draft['when'] === 'asap' ? Clock::now() : new \DateTimeImmutable($draft['pickup_at']);
+                Session::set('draft_check', [
+                    'availability' => ['available' => false, 'free_pairs' => 0, 'reason' => $result['message']],
+                    'alternatives' => (new AvailabilityService())->alternatives($draft['cab_type'], $start, (int) $draft['duration'], (float) ($draft['hire_days'] ?? 0), (int) $draft['passengers'], $draft['hire_type'] === 'away', Clock::now()),
+                ]);
+            }
             $this->redirect('/quote/result');
         }
 

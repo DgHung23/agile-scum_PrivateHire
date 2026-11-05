@@ -49,7 +49,7 @@ return [
             assert_true($svc->create($quote(), 1, $opts)['ok'], 'second');
             $third = $svc->create($quote(), 1, $opts);
             assert_false($third['ok'], 'third must be refused');
-            assert_true(str_contains($third['message'], 'just booked'), $third['message']);
+            assert_true($third['message'] === BookingService::TAKEN, $third['message']);
         });
     },
     'Daily hire creates one leg per hire day (C8)' => function () use ($quote, $opts) {

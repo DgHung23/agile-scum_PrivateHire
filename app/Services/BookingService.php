@@ -22,6 +22,7 @@ final class BookingService
 {
     public const MIN_ADVANCE_MINUTES = 30;
     public const MAX_ADVANCE_DAYS = 90;
+    public const TAKEN = 'This cab has just been taken. Please choose another time or cab type.';
 
     public function __construct(private AvailabilityService $availability = new AvailabilityService())
     {
@@ -74,7 +75,7 @@ final class BookingService
                 $windows = AvailabilityService::windows($start, (int) $draft['duration'], (float) ($draft['hire_days'] ?? 0));
                 $check = $this->availability->check($draft['cab_type'], $windows, ($draft['hire_type'] ?? null) === 'away');
                 if (!$check['available']) {
-                    throw new BookingRefused('Sorry, the last suitable cab was just booked. Please choose another time or cab type.');
+                    throw new BookingRefused(self::TAKEN);
                 }
 
                 $q = $draft['quote'];
