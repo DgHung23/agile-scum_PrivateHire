@@ -50,6 +50,7 @@ $router->post('/control/bookings/{id}/assign', [App\Controllers\Control\AssignCo
 $driver = ['roles' => ['driver']];
 $router->get('/driver', [App\Controllers\Driver\TripController::class, 'index'], $driver);
 $router->get('/driver/trips/{id}', [App\Controllers\Driver\TripController::class, 'show'], $driver);
+$router->post('/driver/trips/{id}/status', [App\Controllers\Driver\StatusController::class, 'update'], $driver);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
