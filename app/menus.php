@@ -8,6 +8,7 @@ return [
     'callcentre' => [],
     'control'    => [
         ['Dispatch queue', '/control/queue'],
+        ['Live trips', '/control/live'],
         ['Vehicles', '/control/vehicles'],
         ['Drivers', '/control/drivers'],
     ],
