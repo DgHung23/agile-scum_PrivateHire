@@ -52,6 +52,7 @@ $router->get('/driver', [App\Controllers\Driver\TripController::class, 'index'],
 $router->get('/driver/trips/{id}', [App\Controllers\Driver\TripController::class, 'show'], $driver);
 $router->post('/driver/trips/{id}/status', [App\Controllers\Driver\StatusController::class, 'update'], $driver);
 $router->post('/driver/trips/{id}/payment', [App\Controllers\Driver\CollectionController::class, 'store'], $driver);
+$router->get('/control/live', [App\Controllers\Control\LiveController::class, 'index'], $control);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
