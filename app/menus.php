@@ -5,7 +5,9 @@
  * Format: role => [ [label, path], ... ]
  */
 return [
-    'callcentre' => [],
+    'callcentre' => [
+        ['Identify caller', '/callcentre'],
+    ],
     'control'    => [
         ['Dispatch queue', '/control/queue'],
         ['Live trips', '/control/live'],
