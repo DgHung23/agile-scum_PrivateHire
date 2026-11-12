@@ -60,6 +60,11 @@ $router->post('/control/bookings/{id}/extend-wait', [App\Controllers\Control\NoS
 $callcentre = ['roles' => ['callcentre']];
 $router->get('/callcentre', [App\Controllers\CallCentre\CallerController::class, 'search'], $callcentre);
 $router->post('/callcentre/end-call', [App\Controllers\CallCentre\CallerController::class, 'endCall'], $callcentre);
+$router->get('/callcentre/customers/new', [App\Controllers\CallCentre\NewCustomerController::class, 'form'], $callcentre);
+$router->post('/callcentre/customers', [App\Controllers\CallCentre\NewCustomerController::class, 'submit'], $callcentre);
+$router->get('/callcentre/customers/new/verify', [App\Controllers\CallCentre\NewCustomerController::class, 'verifyForm'], $callcentre);
+$router->post('/callcentre/customers/new/verify', [App\Controllers\CallCentre\NewCustomerController::class, 'verify'], $callcentre);
+$router->post('/callcentre/customers/new/resend', [App\Controllers\CallCentre\NewCustomerController::class, 'resend'], $callcentre);
 $router->get('/callcentre/customers/{id}/verify', [App\Controllers\CallCentre\CallerController::class, 'verifyForm'], $callcentre);
 $router->post('/callcentre/customers/{id}/verify', [App\Controllers\CallCentre\CallerController::class, 'verify'], $callcentre);
 $router->post('/callcentre/customers/{id}/otp', [App\Controllers\CallCentre\CallerController::class, 'sendOtp'], $callcentre);
