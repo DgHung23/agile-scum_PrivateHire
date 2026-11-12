@@ -26,6 +26,8 @@ $customer = ['auth' => 'customer'];
 $router->get('/book', [App\Controllers\BookingController::class, 'show'], $customer);
 $router->post('/book', [App\Controllers\BookingController::class, 'confirm'], $customer);
 $router->get('/book/confirmed/{ref}', [App\Controllers\BookingController::class, 'confirmed'], $customer);
+$router->get('/my/bookings', [App\Controllers\MyBookingsController::class, 'index'], $customer);
+$router->get('/my/bookings/{ref}', [App\Controllers\MyBookingsController::class, 'show'], $customer);
 
 // ---- Staff app (each route lists the roles that may open it, N5) -------------------
 $allStaff = ['roles' => ['callcentre', 'control', 'driver', 'manager', 'admin']];
