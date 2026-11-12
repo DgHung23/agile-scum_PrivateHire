@@ -57,6 +57,14 @@ $router->post('/driver/trips/{id}/payment', [App\Controllers\Driver\CollectionCo
 $router->get('/control/live', [App\Controllers\Control\LiveController::class, 'index'], $control);
 $router->post('/control/bookings/{id}/no-show', [App\Controllers\Control\NoShowController::class, 'record'], $control);
 $router->post('/control/bookings/{id}/extend-wait', [App\Controllers\Control\NoShowController::class, 'extend'], $control);
+$callcentre = ['roles' => ['callcentre']];
+$router->get('/callcentre', [App\Controllers\CallCentre\CallerController::class, 'search'], $callcentre);
+$router->post('/callcentre/end-call', [App\Controllers\CallCentre\CallerController::class, 'endCall'], $callcentre);
+$router->get('/callcentre/customers/{id}/verify', [App\Controllers\CallCentre\CallerController::class, 'verifyForm'], $callcentre);
+$router->post('/callcentre/customers/{id}/verify', [App\Controllers\CallCentre\CallerController::class, 'verify'], $callcentre);
+$router->post('/callcentre/customers/{id}/otp', [App\Controllers\CallCentre\CallerController::class, 'sendOtp'], $callcentre);
+$router->post('/callcentre/customers/{id}/otp/check', [App\Controllers\CallCentre\CallerController::class, 'checkOtp'], $callcentre);
+$router->get('/callcentre/customers/{id}', [App\Controllers\CallCentre\CallerController::class, 'profile'], $callcentre);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
