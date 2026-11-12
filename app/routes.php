@@ -53,6 +53,8 @@ $router->get('/driver/trips/{id}', [App\Controllers\Driver\TripController::class
 $router->post('/driver/trips/{id}/status', [App\Controllers\Driver\StatusController::class, 'update'], $driver);
 $router->post('/driver/trips/{id}/payment', [App\Controllers\Driver\CollectionController::class, 'store'], $driver);
 $router->get('/control/live', [App\Controllers\Control\LiveController::class, 'index'], $control);
+$router->post('/control/bookings/{id}/no-show', [App\Controllers\Control\NoShowController::class, 'record'], $control);
+$router->post('/control/bookings/{id}/extend-wait', [App\Controllers\Control\NoShowController::class, 'extend'], $control);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
