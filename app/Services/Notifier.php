@@ -34,6 +34,24 @@ final class Notifier
         self::send($b, $c, 'Booking ' . $b['booking_ref'] . ' confirmed', $lines, 'booking_confirmed');
     }
 
+    /** G3 / US-24: sent as soon as a driver is assigned or reassigned. */
+    public static function driverDetails(int $bookingId): void
+    {
+        $b = Booking::find($bookingId);
+        if (!$b || !$b['driver_id'] || !$b['vehicle_id']) {
+            return;
+        }
+        $c = Database::one('SELECT * FROM customers WHERE customer_id = ?', [$b['customer_id']]);
+        $d = Database::one('SELECT full_name FROM drivers WHERE driver_id = ?', [$b['driver_id']]);
+        $v = Database::one('SELECT registration_no, colour, make, model FROM vehicles WHERE vehicle_id = ?', [$b['vehicle_id']]);
+        $lines = [
+            'Your driver for booking ' . $b['booking_ref'] . ' (' . dt($b['pickup_at'], 'D j M H:i') . ') is ' . $d['full_name'] . '.',
+            'Car: ' . $v['colour'] . ' ' . $v['make'] . ' ' . $v['model'] . ', registration ' . $v['registration_no'] . '.',
+            'Only get into a car with this registration.',
+        ];
+        self::send($b, $c, 'Your driver for booking ' . $b['booking_ref'], $lines, 'driver_details');
+    }
+
     /** Send by the booking's channel: email only for online bookings that chose it (G1, B3). */
     public static function send(array $b, array $c, string $subject, array $lines, string $type): void
     {
