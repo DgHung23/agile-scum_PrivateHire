@@ -70,6 +70,7 @@ $router->post('/callcentre/customers/{id}/verify', [App\Controllers\CallCentre\C
 $router->post('/callcentre/customers/{id}/otp', [App\Controllers\CallCentre\CallerController::class, 'sendOtp'], $callcentre);
 $router->post('/callcentre/customers/{id}/otp/check', [App\Controllers\CallCentre\CallerController::class, 'checkOtp'], $callcentre);
 $router->get('/callcentre/customers/{id}', [App\Controllers\CallCentre\CallerController::class, 'profile'], $callcentre);
+$router->get('/control/alerts', [App\Controllers\Control\AssignController::class, 'alerts'], $control);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
