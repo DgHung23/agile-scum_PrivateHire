@@ -10,3 +10,6 @@ use App\Core\Events;
 
 // US-23 Receive Booking Confirmation (G2)
 Events::listen('booking.confirmed', [App\Services\Notifier::class, 'bookingConfirmed']);
+
+// US-24 Receive Driver Details (G3): on assignment and on reassignment
+Events::listen('booking.driver_assigned', [App\Services\Notifier::class, 'driverDetails']);
