@@ -11,6 +11,7 @@ return [
     'control'    => [
         ['Dispatch queue', '/control/queue'],
         ['Live trips', '/control/live'],
+        ['Reassign alerts', '/control/alerts'],
         ['Vehicles', '/control/vehicles'],
         ['Drivers', '/control/drivers'],
     ],

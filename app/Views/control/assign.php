@@ -34,8 +34,18 @@ $others = array_filter($candidates, fn ($c) => !$c['eligible']);
                 </label>
             <?php endforeach; ?>
             <?= error_for('driver_id') ?>
+            <?php if ($b['driver_id'] && $eligible): ?>
+                <label for="reason">Reason for the reassignment</label>
+                <select id="reason" name="reason">
+                    <option value="">Choose…</option>
+                    <?php foreach (['Driver no longer on shift (day off or shift change)', 'Flight delay moved the pickup past the shift', 'Cab in Maintenance', 'Driver Stopped', 'Driver reported an incident or is unwell', 'Other'] as $r): ?>
+                        <option <?= old('reason') === $r ? 'selected' : '' ?>><?= e($r) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?= error_for('reason') ?>
+            <?php endif; ?>
             <?php if ($eligible): ?>
-                <button class="btn" style="margin-top:.8rem">Assign</button>
+                <button class="btn" style="margin-top:.8rem"><?= $b['driver_id'] ? 'Reassign' : 'Assign' ?></button>
             <?php endif; ?>
         </form>
         <?php if ($others): ?>
