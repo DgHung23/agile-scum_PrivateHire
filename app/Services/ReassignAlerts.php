@@ -35,18 +35,17 @@ final class ReassignAlerts
                 }
                 if (!$c['eligible']) {
                     $alerts[] = ['booking' => $b, 'reason' => $c['reason']];
+                } elseif ((int) $c['vehicle']['vehicle_id'] !== (int) $b['vehicle_id']) {
+                    // M2: the booked cab went into Maintenance; the driver can take a reserve cab.
+                    $alerts[] = ['booking' => $b, 'reason' => 'Cab in Maintenance: reserve cab ' . $c['vehicle']['registration_no'] . ' is free'];
                 }
             }
-            if (!self::hasCandidateRow($svc, $b)) {
+            if (!Database::value("SELECT 1 FROM drivers WHERE driver_id = ? AND status = 'working'", [$b['driver_id']])) {
+                // Stopped drivers are not candidates at all (M2).
                 $alerts[] = ['booking' => $b, 'reason' => 'The driver is Stopped'];
             }
         }
         return $alerts;
     }
 
-    /** Stopped drivers are not in the candidate list at all (M2). */
-    private static function hasCandidateRow(AssignmentService $svc, array $b): bool
-    {
-        return (bool) Database::value("SELECT 1 FROM drivers WHERE driver_id = ? AND status = 'working'", [$b['driver_id']]);
-    }
 }
