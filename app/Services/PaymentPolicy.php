@@ -72,7 +72,8 @@ final class PaymentPolicy
     public static function forStaffBooking(int $customerId): array
     {
         $online = self::forCustomer($customerId);
-        $options = array_values(array_filter($online['options'], fn ($o) => $o !== 'card'));
+        // The card option becomes a payment link the caller opens on their own phone (US-21).
+        $options = array_values(array_map(fn ($o) => $o === 'card' ? 'link' : $o, $online['options']));
         $message = str_replace('while you owe', 'while the customer owes', $online['message']);
         if (!$options && $message === '') {
             $message = 'No payment option is available.';
