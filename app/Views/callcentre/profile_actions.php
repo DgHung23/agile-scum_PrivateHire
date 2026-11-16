@@ -1,1 +1,1 @@
-<p class="muted">Finding a booking and booking a ride for the caller are added in the next release.</p>
+<a class="btn" href="<?= e(url('/callcentre/customers/' . $customer['customer_id'] . '/bookings')) ?>">Find a booking</a>
