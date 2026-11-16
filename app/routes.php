@@ -73,6 +73,10 @@ $router->get('/callcentre/customers/{id}', [App\Controllers\CallCentre\CallerCon
 $router->get('/control/alerts', [App\Controllers\Control\AssignController::class, 'alerts'], $control);
 $router->get('/callcentre/customers/{id}/bookings', [App\Controllers\CallCentre\CustomerBookingsController::class, 'index'], $callcentre);
 $router->get('/callcentre/bookings/{ref}', [App\Controllers\CallCentre\CustomerBookingsController::class, 'show'], $callcentre);
+$router->get('/callcentre/book', [App\Controllers\CallCentre\PhoneBookingController::class, 'form'], $callcentre);
+$router->post('/callcentre/book/quote', [App\Controllers\CallCentre\PhoneBookingController::class, 'quote'], $callcentre);
+$router->get('/callcentre/book/review', [App\Controllers\CallCentre\PhoneBookingController::class, 'review'], $callcentre);
+$router->post('/callcentre/book/confirm', [App\Controllers\CallCentre\PhoneBookingController::class, 'confirm'], $callcentre);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
