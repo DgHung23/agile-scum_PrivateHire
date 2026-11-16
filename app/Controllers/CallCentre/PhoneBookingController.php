@@ -12,6 +12,7 @@ use App\Core\Session;
 use App\Models\Customer;
 use App\Services\BookingService;
 use App\Services\CallerVerification;
+use App\Services\PaymentLinkService;
 use App\Services\PaymentPolicy;
 use App\Services\QuoteService;
 
@@ -82,9 +83,17 @@ final class PhoneBookingController extends Controller
         $this->confirmWith($draft, $call, $option);
     }
 
-    /** Create the booking (pay the driver); payment by link is handled by US-21. */
+    /** Pay the driver books now; a payment link books only once the caller has paid (US-21). */
     protected function confirmWith(array $draft, array $call, string $option): void
     {
+        if ($option === 'link') {
+            $snapshot = $draft;
+            unset($snapshot['form'], $snapshot['check']);
+            $id = PaymentLinkService::sendForBooking($snapshot, (int) $call['customer_id'], $call['channel'], (int) Auth::staffId(), PaymentLinkController::baseUrl());
+            Session::forget(self::DRAFT);
+            Session::flash('info', 'Payment link sent by SMS. The booking is made when the customer pays.');
+            $this->redirect("/callcentre/links/$id");
+        }
         $r = (new BookingService())->create($draft, (int) $call['customer_id'], [
             'channel'        => $call['channel'],
             'staff_id'       => Auth::staffId(),
