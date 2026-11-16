@@ -62,4 +62,21 @@ final class PaymentPolicy
     {
         return ['card'];
     }
+
+    /**
+     * Options for a booking made by Call Centre Staff (US-08). Staff never take card details
+     * (F3); pay the driver follows the same I9 and F9 blocks as online.
+     *
+     * @return array{options:list<string>, message:string, strikes:int, owed:int}
+     */
+    public static function forStaffBooking(int $customerId): array
+    {
+        $online = self::forCustomer($customerId);
+        $options = array_values(array_filter($online['options'], fn ($o) => $o !== 'card'));
+        $message = str_replace('while you owe', 'while the customer owes', $online['message']);
+        if (!$options && $message === '') {
+            $message = 'No payment option is available.';
+        }
+        return ['options' => $options, 'message' => $message, 'strikes' => $online['strikes'], 'owed' => $online['owed']];
+    }
 }
