@@ -22,6 +22,8 @@ $router->get('/password/reset/{token}', [App\Controllers\PasswordResetController
 $router->post('/password/reset/{token}', [App\Controllers\PasswordResetController::class, 'reset']);
 $router->get('/password/otp', [App\Controllers\PasswordResetController::class, 'otpForm']);
 $router->post('/password/otp', [App\Controllers\PasswordResetController::class, 'otp']);
+$router->get('/pay/{token}', [App\Controllers\PayLinkController::class, 'show']);
+$router->post('/pay/{token}', [App\Controllers\PayLinkController::class, 'pay']);
 $customer = ['auth' => 'customer'];
 $router->get('/book', [App\Controllers\BookingController::class, 'show'], $customer);
 $router->post('/book', [App\Controllers\BookingController::class, 'confirm'], $customer);
@@ -77,6 +79,9 @@ $router->get('/callcentre/book', [App\Controllers\CallCentre\PhoneBookingControl
 $router->post('/callcentre/book/quote', [App\Controllers\CallCentre\PhoneBookingController::class, 'quote'], $callcentre);
 $router->get('/callcentre/book/review', [App\Controllers\CallCentre\PhoneBookingController::class, 'review'], $callcentre);
 $router->post('/callcentre/book/confirm', [App\Controllers\CallCentre\PhoneBookingController::class, 'confirm'], $callcentre);
+$router->get('/callcentre/links/{id}', [App\Controllers\CallCentre\PaymentLinkController::class, 'status'], $callcentre);
+$router->post('/callcentre/links/{id}/resend', [App\Controllers\CallCentre\PaymentLinkController::class, 'resend'], $callcentre);
+$router->post('/callcentre/links/{id}/pay-driver', [App\Controllers\CallCentre\PaymentLinkController::class, 'payDriver'], $callcentre);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
