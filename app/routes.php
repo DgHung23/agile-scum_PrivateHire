@@ -30,6 +30,8 @@ $router->post('/book', [App\Controllers\BookingController::class, 'confirm'], $c
 $router->get('/book/confirmed/{ref}', [App\Controllers\BookingController::class, 'confirmed'], $customer);
 $router->get('/my/bookings', [App\Controllers\MyBookingsController::class, 'index'], $customer);
 $router->get('/my/bookings/{ref}', [App\Controllers\MyBookingsController::class, 'show'], $customer);
+$router->get('/my/bookings/{ref}/cancel', [App\Controllers\CancelController::class, 'form'], $customer);
+$router->post('/my/bookings/{ref}/cancel', [App\Controllers\CancelController::class, 'cancel'], $customer);
 
 // ---- Staff app (each route lists the roles that may open it, N5) -------------------
 $allStaff = ['roles' => ['callcentre', 'control', 'driver', 'manager', 'admin']];
