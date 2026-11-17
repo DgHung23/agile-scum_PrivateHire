@@ -151,3 +151,7 @@ dl.kv dd { margin: 0; font-weight: 600; }
   table.data { display: block; overflow-x: auto; }
   .hero { padding: 1.5rem 1.2rem; }
 }
+
+/* US-35 cancellation bands */
+.cancel-bands td { font-size: .9rem; }
+.cancel-bands tr.current td { background: #fff4e0; }
