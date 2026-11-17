@@ -52,6 +52,18 @@ final class Notifier
         self::send($b, $c, 'Your driver for booking ' . $b['booking_ref'], $lines, 'driver_details');
     }
 
+    /** G5 / US-35: the booking (or a hire day) was cancelled, with the refund or fee. */
+    public static function cancelled(int $bookingId, string $outcome): void
+    {
+        $b = Booking::find($bookingId);
+        $c = Database::one('SELECT * FROM customers WHERE customer_id = ?', [$b['customer_id']]);
+        $lines = [
+            'Booking ' . $b['booking_ref'] . ' (' . dt($b['pickup_at'], 'D j M H:i') . ') has been cancelled.',
+            $outcome,
+        ];
+        self::send($b, $c, 'Booking ' . $b['booking_ref'] . ' cancelled', $lines, 'booking_cancelled');
+    }
+
     /** Send by the booking's channel: email only for online bookings that chose it (G1, B3). */
     public static function send(array $b, array $c, string $subject, array $lines, string $type): void
     {

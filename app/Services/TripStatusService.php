@@ -226,7 +226,13 @@ final class TripStatusService
     /** What a pay-the-driver customer owes the driver: fare + later charges (F7, F8). */
     public static function amountDue(array $b): int
     {
-        return Money::toPence($b['total_amount']) + self::laterCharges((int) $b['booking_id']);
+        $due = Money::toPence($b['total_amount']) + self::laterCharges((int) $b['booking_id']);
+        if ($b['service_type'] === 'daily_hire') {
+            // I13: hire days cancelled in advance are not collected.
+            $cancelledDays = (int) Database::value("SELECT COUNT(*) FROM booking_legs WHERE booking_id = ? AND status = 'cancelled' AND completed_at IS NULL AND cancelled_at IS NOT NULL", [$b['booking_id']]);
+            $due -= $cancelledDays * NoShowService::dayPrice($b);
+        }
+        return $due;
     }
 
     /** Start time of the trip, or of today's hire day for Daily hire. */
