@@ -47,7 +47,7 @@
     </div>
     <div class="card">
         <h2>Cancellation charges</h2>
-        <?= \App\Core\View::partial('partials/cancel_bands', ['current' => $terms['band']]) ?>
+        <?= \App\Core\View::partial('partials/cancel_bands', ['current' => $terms['band'], 'asap' => $b['booking_type'] === 'asap']) ?>
         <p class="hint">Refunds go back to the card used to pay (F6).</p>
     </div>
 </div>

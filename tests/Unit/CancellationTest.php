@@ -109,4 +109,32 @@ return [
             assert_false($terms($over + ['status' => 'en_route', 'driver_id' => 1, 'vehicle_id' => 1], '2026-12-10 14:55:00')['allowed']);
         });
     },
+
+    'I5 ASAP: free before a driver is assigned and for 5 minutes after' => function () use ($terms) {
+        with_rollback(function () use ($terms) {
+            $asap = ['booking_type' => 'asap', 'pickup_at' => '2026-12-10 15:00:00', 'created_at' => '2026-12-10 14:30:00'];
+            assert_same([0, false], [$terms($asap, '2026-12-10 14:50:00')['fee'], $terms($asap, '2026-12-10 14:50:00')['late']], 'not assigned');
+            $assigned = $asap + ['status' => 'driver_assigned', 'driver_id' => 1, 'vehicle_id' => 1, 'driver_assigned_at' => '2026-12-10 14:40:00'];
+            assert_same(0, $terms($assigned, '2026-12-10 14:45:00')['fee'], '5 minutes after');
+            $t = $terms($assigned, '2026-12-10 14:46:00');
+            assert_same([500, true], [$t['fee'], $t['late']], 'after 5 minutes');
+        });
+    },
+    'I5 ASAP: En Route can still be cancelled with the fee, not once arrived' => function () use ($terms) {
+        with_rollback(function () use ($terms) {
+            $enRoute = ['booking_type' => 'asap', 'status' => 'en_route', 'driver_id' => 1, 'vehicle_id' => 1, 'pickup_at' => '2026-12-10 15:00:00',
+                'driver_assigned_at' => '2026-12-10 14:40:00', 'en_route_at' => '2026-12-10 14:45:00', 'estimated_arrival_at' => '2026-12-10 15:05:00'];
+            assert_same(500, $terms($enRoute, '2026-12-10 14:50:00')['fee']);
+            assert_false($terms(['status' => 'arrived'] + $enRoute, '2026-12-10 15:04:00')['allowed']);
+        });
+    },
+    'I6 ASAP: more than 10 minutes late against the estimated time is free' => function () use ($terms) {
+        with_rollback(function () use ($terms) {
+            $enRoute = ['booking_type' => 'asap', 'status' => 'en_route', 'driver_id' => 1, 'vehicle_id' => 1, 'pickup_at' => '2026-12-10 15:00:00',
+                'driver_assigned_at' => '2026-12-10 14:40:00', 'en_route_at' => '2026-12-10 14:45:00', 'estimated_arrival_at' => '2026-12-10 15:05:00'];
+            assert_same(500, $terms($enRoute, '2026-12-10 15:12:00')['fee'], 'late on booked time only');
+            $t = $terms($enRoute, '2026-12-10 15:16:00');
+            assert_same([0, false], [$t['fee'], $t['late']]);
+        });
+    },
 ];

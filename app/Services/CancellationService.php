@@ -12,7 +12,7 @@ use App\Models\Booking;
 use DateTimeImmutable;
 
 /**
- * US-35 Cancel Booking (I1 to I4, I6, I12, I13, F6, F7, F9). Works out what a cancellation costs
+ * US-35 Cancel Booking and US-36 Cancel ASAP Booking (I1 to I6, I12, I13, F6, F7, F9). Works out what a cancellation costs
  * now and carries it out: refund to the method used to pay, a £5 fee taken from the refund or
  * recorded as an outstanding balance, and one late cancellation counted where the rules say so.
  */
@@ -38,7 +38,7 @@ final class CancellationService
             return self::make(0, false, 'Driver more than 10 minutes late', 'Free: the driver is more than 10 minutes late. Full refund, code kept, not counted as a late cancellation (I6).');
         }
         if ($b['booking_type'] === 'asap') {
-            return self::refuse('ASAP bookings are cancelled under the ASAP rules.');
+            return self::asapTerms($b, $now);
         }
         if ($b['service_type'] === 'daily_hire') {
             return self::dailyHireTerms($b, $now, $leg);
@@ -58,6 +58,31 @@ final class CancellationService
             ['when' => '24 hours to 60 minutes before pickup', 'cost' => 'Full refund, promo code lost, counts as a late cancellation'],
             ['when' => 'Within 60 minutes of pickup', 'cost' => '£5 fee, promo code lost, counts as a late cancellation'],
             ['when' => 'Once the driver is on the way', 'cost' => 'Cannot be cancelled, unless the driver is more than 10 minutes late (then free)'],
+        ];
+    }
+
+    /** US-36, I5: ASAP bookings can be cancelled until the driver arrives. */
+    private static function asapTerms(array $b, DateTimeImmutable $now): array
+    {
+        if ($b['status'] === 'confirmed' || !$b['driver_assigned_at']) {
+            return self::make(0, false, 'Before a driver is assigned', 'Free: no driver has been assigned yet. Full refund, code kept (I5).');
+        }
+        $sinceAssigned = ($now->getTimestamp() - strtotime($b['driver_assigned_at'])) / 60;
+        if ($sinceAssigned <= self::GRACE_MINUTES) {
+            return self::make(0, false, 'Within 5 minutes of the driver being assigned', 'Free: the driver was assigned less than 5 minutes ago. Full refund, code kept (I5).');
+        }
+        return self::make(self::FEE, true, 'After that, until the driver arrives', 'A £5 fee applies and this counts as a late cancellation' . ((float) $b['promo_discount'] > 0 ? '; the promo code used is lost' : '') . ' (I5).');
+    }
+
+    /** The ASAP time bands (US-36). */
+    public static function asapBands(): array
+    {
+        return [
+            ['when' => 'Before a driver is assigned', 'cost' => 'Free, full refund, code kept'],
+            ['when' => 'Within 5 minutes of the driver being assigned', 'cost' => 'Free, full refund, code kept'],
+            ['when' => 'After that, until the driver arrives', 'cost' => '£5 fee, promo code lost, counts as a late cancellation'],
+            ['when' => 'Once the driver has arrived', 'cost' => 'Cannot be cancelled; waiting and No-show rules apply'],
+            ['when' => 'Driver more than 10 minutes late against the estimated time', 'cost' => 'Free, full refund, code kept'],
         ];
     }
 
