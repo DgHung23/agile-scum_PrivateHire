@@ -84,6 +84,8 @@ $router->post('/callcentre/book/confirm', [App\Controllers\CallCentre\PhoneBooki
 $router->get('/callcentre/links/{id}', [App\Controllers\CallCentre\PaymentLinkController::class, 'status'], $callcentre);
 $router->post('/callcentre/links/{id}/resend', [App\Controllers\CallCentre\PaymentLinkController::class, 'resend'], $callcentre);
 $router->post('/callcentre/links/{id}/pay-driver', [App\Controllers\CallCentre\PaymentLinkController::class, 'payDriver'], $callcentre);
+$router->get('/callcentre/bookings/{ref}/cancel', [App\Controllers\CallCentre\CancelForCustomerController::class, 'form'], $callcentre);
+$router->post('/callcentre/bookings/{ref}/cancel', [App\Controllers\CallCentre\CancelForCustomerController::class, 'cancel'], $callcentre);
 
 // ---- Dev tools (prototype only) --------------------------------------------------------
 $router->get('/dev', [App\Controllers\DevController::class, 'index']);
