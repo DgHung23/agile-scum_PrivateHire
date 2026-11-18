@@ -25,7 +25,7 @@
 
         <div class="card">
             <h2>If you need to cancel</h2>
-            <?= \App\Core\View::partial('partials/cancel_bands') ?>
+            <?= \App\Core\View::partial('partials/cancel_bands', ['asap' => ($draft['when'] ?? '') === 'asap']) ?>
             <p class="hint"><b>Late cancellations count:</b> <?= \App\Services\PaymentPolicy::STRIKE_LIMIT ?> late cancellations or No-shows in <?= \App\Services\PaymentPolicy::STRIKE_MONTHS ?> months mean new bookings must be paid in advance.</p>
         </div>
 
