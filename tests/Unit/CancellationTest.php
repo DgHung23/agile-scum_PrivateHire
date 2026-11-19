@@ -74,13 +74,13 @@ return [
             assert_false((new CancellationService())->cancel($id, 'customer')['ok'], 'twice');
         });
     },
-    'F9 pay the driver: the fee is recorded on the booking and counts as a strike' => function () {
+    'F9 pay the driver: the fee becomes an outstanding balance and counts as a strike' => function () {
         with_rollback(function () {
             $id = make_booking(['customer_id' => 2]);
             $before = PaymentPolicy::strikes(2);
             Clock::setFixed(new DateTimeImmutable('2026-12-10 14:15:00'));
             assert_true((new CancellationService())->cancel($id, 'customer')['ok']);
-            assert_same('5.00', Database::value("SELECT amount FROM booking_fees WHERE booking_id = ? AND fee_type = 'cancel'", [$id]));
+            assert_same('5.00', Database::value("SELECT amount FROM outstanding_balances WHERE booking_id = ? AND reason = 'cancel_fee'", [$id]));
             assert_same($before + 1, PaymentPolicy::strikes(2));
         });
     },

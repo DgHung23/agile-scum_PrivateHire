@@ -43,12 +43,12 @@ return [
             assert_same(1, PaymentPolicy::strikes(1), 'counts as one late cancellation');
         });
     },
-    'I8, F9 pay the driver: the fare stays owed on the booking' => function () use ($svc, $airport, $t) {
+    'I8, F9 pay the driver: the fare becomes an outstanding balance' => function () use ($svc, $airport, $t) {
         with_rollback(function () use ($svc, $airport, $t) {
             $id = $airport();
             Clock::setFixed($t('11:05'));
             $svc->record($id, 3, 'x');
-            assert_same('no_show', Booking::find($id)['status']);
+            assert_same(8755, PaymentPolicy::owed(1));
         });
     },
     'H8 "on the way" extends the wait once by 30 minutes' => function () use ($svc, $airport, $t) {
