@@ -15,6 +15,6 @@
     </div>
     <div class="card">
         <h2>Next</h2>
-        <?= \App\Core\View::partial('callcentre/profile_actions', ['customer' => $customer]) ?>
+        <?= \App\Core\View::partial('callcentre/profile_actions', ['customer' => $customer, 'owed' => $owed]) ?>
     </div>
 </div>

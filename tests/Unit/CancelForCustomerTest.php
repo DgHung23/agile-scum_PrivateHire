@@ -18,7 +18,7 @@ return [
             $b = Booking::find($id);
             assert_same(['staff', 2, 'Customer no longer needs the ride', '2026-12-10 14:15:00'], [$b['cancelled_by'], (int) $b['cancelled_by_staff_id'], $b['cancel_reason'], $b['cancelled_at']]);
             // Same £5 fee as the customer would pay: staff cannot waive it (W-04).
-            assert_same('5.00', Database::value("SELECT amount FROM booking_fees WHERE booking_id = ?", [$id]));
+            assert_same('5.00', Database::value("SELECT amount FROM outstanding_balances WHERE booking_id = ?", [$id]));
             assert_same('Customer no longer needs the ride', Database::value("SELECT reason FROM audit_logs WHERE action = 'booking_cancelled' AND entity_id = ? AND actor_staff_id = 2", [$id]));
         });
     },

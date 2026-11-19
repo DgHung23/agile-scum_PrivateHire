@@ -8,7 +8,9 @@ use App\Core\Controller;
 use App\Core\Session;
 use App\Models\Booking;
 use App\Models\Customer;
+use App\Services\BalanceService;
 use App\Services\BookingService;
+use App\Services\CallerVerification;
 use App\Services\PaymentLinkService;
 use App\Services\PaymentPolicy;
 
@@ -41,10 +43,32 @@ final class PaymentLinkController extends Controller
             $this->redirect("/callcentre/links/$id");
         }
         PaymentLinkService::cancel((int) $id);
+        if ($link['purpose'] === 'balance') {
+            $new = PaymentLinkService::sendForBalance((int) $link['customer_id'], (int) Auth::staffId(), self::baseUrl());
+            Session::flash('info', 'A new link was sent. The old link no longer works.');
+            $this->redirect($new ? "/callcentre/links/$new" : '/callcentre');
+        }
         $snap = json_decode($link['quote_snapshot'], true);
         $new = PaymentLinkService::sendForBooking($snap['draft'], (int) $link['customer_id'], $snap['channel'], (int) Auth::staffId(), self::baseUrl());
         Session::flash('info', 'A new link was sent. The old link no longer works.');
         $this->redirect("/callcentre/links/$new");
+    }
+
+    /** US-65: send an identified caller a link to pay what they owe (F9, F3). */
+    public function sendBalance(string $customerId): void
+    {
+        $call = CallerVerification::current();
+        if (!$call || (int) $call['customer_id'] !== (int) $customerId) {
+            Session::flash('error', 'Identify the caller first.');
+            $this->redirect('/callcentre');
+        }
+        $id = PaymentLinkService::sendForBalance((int) $customerId, (int) Auth::staffId(), self::baseUrl());
+        if (!$id) {
+            Session::flash('info', 'The customer does not owe anything.');
+            $this->redirect('/callcentre/customers/' . $customerId);
+        }
+        Session::flash('info', 'Payment link sent by SMS. The balance is cleared when the customer pays.');
+        $this->redirect("/callcentre/links/$id");
     }
 
     /** F4: after a declined or expired payment staff can switch to pay the driver (not for I9 / F9). */

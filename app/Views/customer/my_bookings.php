@@ -22,6 +22,7 @@ $table = function (array $rows) use ($badge) {
     return $html . '</tbody></table>';
 };
 ?>
+<?= \App\Core\View::partial('partials/balance_notice', ['owed' => $owed]) ?>
 <div class="spread">
     <h1>My bookings</h1>
     <a class="btn accent" href="<?= e(url('/quote')) ?>">Book a ride</a>

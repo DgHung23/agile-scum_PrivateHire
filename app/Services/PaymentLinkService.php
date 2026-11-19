@@ -46,6 +46,46 @@ final class PaymentLinkService
         return $id;
     }
 
+    /** US-65: send the caller an SMS link to pay what they owe, by card on their own phone (F3, F9). */
+    public static function sendForBalance(int $customerId, int $staffId, string $baseUrl): ?int
+    {
+        $owed = PaymentPolicy::owed($customerId);
+        if ($owed <= 0) {
+            return null;
+        }
+        $customer = Database::one('SELECT * FROM customers WHERE customer_id = ?', [$customerId]);
+        $now = Clock::now();
+        $token = bin2hex(random_bytes(24));
+        $id = Database::insert('payment_links', [
+            'token'            => $token,
+            'customer_id'      => $customerId,
+            'debt_id'          => Database::value("SELECT MIN(debt_id) FROM outstanding_balances WHERE customer_id = ? AND status = 'open'", [$customerId]),
+            'purpose'          => 'balance',
+            'amount'           => Money::toDecimal($owed),
+            'expires_at'       => $now->modify('+' . self::EXPIRY_MINUTES . ' minutes')->format('Y-m-d H:i:s'),
+            'sent_by_staff_id' => $staffId,
+            'created_at'       => $now->format('Y-m-d H:i:s'),
+        ]);
+        Messenger::sms(
+            $customer['mobile'],
+            sprintf('PrivateHire Cars: pay the %s you owe here: %s/pay/%s (expires in %d minutes).', money($owed), $baseUrl, $token, self::EXPIRY_MINUTES),
+            ['customer_id' => $customerId, 'type' => 'payment_link']
+        );
+        Audit::log('payment_link_sent', 'payment_link', $id, 'balance', ['amount' => Money::toDecimal($owed)], $staffId);
+        return $id;
+    }
+
+    /** The caller pays the balance from the link (US-65). A declined card keeps the link usable. */
+    private static function payBalance(array $link, array $cardInput): array
+    {
+        $r = BalanceService::pay((int) $link['customer_id'], 'card', $cardInput, (int) $link['link_id']);
+        if (!$r['ok']) {
+            return ['ok' => false, 'message' => $r['message']];
+        }
+        Database::update('payment_links', ['status' => 'paid', 'paid_at' => Clock::sql()], 'link_id = ?', [$link['link_id']]);
+        return ['ok' => true, 'message' => $r['message'], 'receipt_ref' => $r['receipt_ref']];
+    }
+
     /** The link, with its status brought up to date (sent links expire after 30 minutes). */
     public static function find(string $token): ?array
     {
@@ -85,6 +125,9 @@ final class PaymentLinkService
         $link = self::find($token);
         if (!$link || $link['status'] !== 'sent') {
             return ['ok' => false, 'message' => 'This payment link has expired or has already been used. Please call us for a new one.'];
+        }
+        if ($link['purpose'] === 'balance') {
+            return self::payBalance($link, $cardInput);
         }
         $snap = json_decode($link['quote_snapshot'], true);
         $draft = $snap['draft'];

@@ -10,6 +10,7 @@ use App\Core\Controller;
 use App\Core\Session;
 use App\Models\Booking;
 use App\Services\AvailabilityService;
+use App\Services\BalanceService;
 use App\Services\BookingService;
 use App\Services\CardPayment;
 use App\Services\PaymentPolicy;
@@ -25,6 +26,7 @@ final class BookingController extends Controller
             $this->redirect('/quote');
         }
         $customer = Auth::customer();
+        $this->stopWhenOwing((int) $customer['customer_id']);
         $this->view('customer/book', [
             'title'    => 'Book your ride',
             'draft'    => $draft,
@@ -41,6 +43,7 @@ final class BookingController extends Controller
             $this->redirect('/quote');
         }
         $customer = Auth::customer();
+        $this->stopWhenOwing((int) $customer['customer_id']);
         $errors = [];
 
         // G1: updates by email or SMS; a customer without an email gets SMS.
@@ -112,6 +115,15 @@ final class BookingController extends Controller
         Session::forget('draft');
         Session::forget('draft_check');
         $this->redirect('/book/confirmed/' . $result['booking_ref']);
+    }
+
+    /** F9: a customer who owes money is sent to the pay page instead of the Book step. */
+    private function stopWhenOwing(int $customerId): void
+    {
+        if ($message = BalanceService::blockMessage($customerId)) {
+            Session::flash('error', $message);
+            $this->redirect('/my/balance');
+        }
     }
 
     public function confirmed(string $ref): void

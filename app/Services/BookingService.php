@@ -50,6 +50,9 @@ final class BookingService
      */
     public function create(array $draft, int $customerId, array $opts): array
     {
+        if ($blocked = BalanceService::blockMessage($customerId, !empty($opts['staff_id']))) {
+            return ['ok' => false, 'message' => $blocked];
+        }
         $now = Clock::now();
         $asap = $draft['when'] === 'asap';
         $pickupAt = $asap

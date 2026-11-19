@@ -9,6 +9,7 @@ use App\Core\Database;
 use App\Core\Session;
 use App\Core\Validator;
 use App\Models\Customer;
+use App\Services\BalanceService;
 use App\Services\CallerVerification;
 use App\Services\OtpService;
 
@@ -125,6 +126,7 @@ final class CallerController extends Controller
             'customer' => $customer,
             'stats'    => $stats,
             'call'     => CallerVerification::current(),
+            'owed'     => BalanceService::owed((int) $id),
         ]);
     }
 
