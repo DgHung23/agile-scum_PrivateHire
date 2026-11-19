@@ -19,5 +19,7 @@ return [
         ['My trips', '/driver'],
     ],
     'manager'    => [],
-    'admin'      => [],
+    'admin'      => [
+        ['Staff accounts', '/admin/staff'],
+    ],
 ];
