@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Session;
+use App\Services\BalanceService;
 use App\Services\PaymentLinkService;
 
 /** US-21: the page the caller opens from the SMS link to pay on their own phone (F3). */
@@ -23,6 +24,7 @@ final class PayLinkController extends Controller
             'draft' => $snap['draft'] ?? null,
             'token' => $token,
             'paid'  => Session::get('paid_ref_' . $link['link_id']),
+            'balances' => $link['purpose'] === 'balance' ? BalanceService::open((int) $link['customer_id']) : [],
         ]);
     }
 
@@ -33,7 +35,7 @@ final class PayLinkController extends Controller
             $this->back('/pay/' . $token, ['card_number' => $r['message']]);
         }
         $link = PaymentLinkService::find($token);
-        Session::set('paid_ref_' . $link['link_id'], $r['booking_ref']);
+        Session::set('paid_ref_' . $link['link_id'], $r['booking_ref'] ?? $r['receipt_ref']);
         $this->redirect('/pay/' . $token);
     }
 }

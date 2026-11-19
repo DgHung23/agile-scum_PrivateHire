@@ -10,6 +10,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Session;
 use App\Models\Customer;
+use App\Services\BalanceService;
 use App\Services\BookingService;
 use App\Services\CallerVerification;
 use App\Services\PaymentLinkService;
@@ -29,6 +30,10 @@ final class PhoneBookingController extends Controller
     public function form(): void
     {
         $call = $this->call();
+        if ($message = BalanceService::blockMessage((int) $call['customer_id'], true)) {
+            Session::flash('error', $message);
+            $this->redirect('/callcentre/customers/' . (int) $call['customer_id']);
+        }
         $this->view('callcentre/book_form', [
             'title'    => 'Book a ride',
             'customer' => Customer::find((int) $call['customer_id']),

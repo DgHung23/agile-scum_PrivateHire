@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Controller;
+use App\Services\BalanceService;
 use App\Core\Database;
 use App\Models\Booking;
 
@@ -23,7 +24,7 @@ final class MyBookingsController extends Controller
         );
         $upcoming = array_values(array_filter($all, fn ($b) => in_array($b['status'], self::UPCOMING, true)));
         $past = array_values(array_filter($all, fn ($b) => !in_array($b['status'], self::UPCOMING, true)));
-        $this->view('customer/my_bookings', ['title' => 'My bookings', 'upcoming' => $upcoming, 'past' => $past]);
+        $this->view('customer/my_bookings', ['title' => 'My bookings', 'upcoming' => $upcoming, 'past' => $past, 'owed' => BalanceService::owed((int) Auth::customerId())]);
     }
 
     public function show(string $ref): void

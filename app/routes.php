@@ -32,6 +32,9 @@ $router->get('/my/bookings', [App\Controllers\MyBookingsController::class, 'inde
 $router->get('/my/bookings/{ref}', [App\Controllers\MyBookingsController::class, 'show'], $customer);
 $router->get('/my/bookings/{ref}/cancel', [App\Controllers\CancelController::class, 'form'], $customer);
 $router->post('/my/bookings/{ref}/cancel', [App\Controllers\CancelController::class, 'cancel'], $customer);
+$router->get('/my/balance', [App\Controllers\BalanceController::class, 'show'], $customer);
+$router->post('/my/balance/pay', [App\Controllers\BalanceController::class, 'pay'], $customer);
+$router->get('/my/balance/receipt/{ref}', [App\Controllers\BalanceController::class, 'receipt'], $customer);
 
 // ---- Staff app (each route lists the roles that may open it, N5) -------------------
 $allStaff = ['roles' => ['callcentre', 'control', 'driver', 'manager', 'admin']];
@@ -81,6 +84,7 @@ $router->get('/callcentre/book', [App\Controllers\CallCentre\PhoneBookingControl
 $router->post('/callcentre/book/quote', [App\Controllers\CallCentre\PhoneBookingController::class, 'quote'], $callcentre);
 $router->get('/callcentre/book/review', [App\Controllers\CallCentre\PhoneBookingController::class, 'review'], $callcentre);
 $router->post('/callcentre/book/confirm', [App\Controllers\CallCentre\PhoneBookingController::class, 'confirm'], $callcentre);
+$router->post('/callcentre/customers/{id}/balance-link', [App\Controllers\CallCentre\PaymentLinkController::class, 'sendBalance'], $callcentre);
 $router->get('/callcentre/links/{id}', [App\Controllers\CallCentre\PaymentLinkController::class, 'status'], $callcentre);
 $router->post('/callcentre/links/{id}/resend', [App\Controllers\CallCentre\PaymentLinkController::class, 'resend'], $callcentre);
 $router->post('/callcentre/links/{id}/pay-driver', [App\Controllers\CallCentre\PaymentLinkController::class, 'payDriver'], $callcentre);
