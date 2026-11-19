@@ -56,6 +56,10 @@ $router->post('/control/drivers/{id}', [App\Controllers\Control\DriverController
 $router->get('/control/queue', [App\Controllers\Control\QueueController::class, 'index'], $control);
 $router->get('/control/bookings/{id}/assign', [App\Controllers\Control\AssignController::class, 'form'], $control);
 $router->post('/control/bookings/{id}/assign', [App\Controllers\Control\AssignController::class, 'assign'], $control);
+$admin = ['roles' => ['admin']];
+$router->get('/admin/staff', [App\Controllers\Admin\StaffAccountController::class, 'index'], $admin);
+$router->get('/admin/staff/new', [App\Controllers\Admin\StaffAccountController::class, 'create'], $admin);
+$router->post('/admin/staff', [App\Controllers\Admin\StaffAccountController::class, 'store'], $admin);
 $driver = ['roles' => ['driver']];
 $router->get('/driver', [App\Controllers\Driver\TripController::class, 'index'], $driver);
 $router->get('/driver/trips/{id}', [App\Controllers\Driver\TripController::class, 'show'], $driver);
