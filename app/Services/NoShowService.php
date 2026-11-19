@@ -104,8 +104,9 @@ final class NoShowService
             Database::query("DELETE FROM booking_fees WHERE booking_id = ? AND fee_type = 'waiting'", [$b['booking_id']]);
 
             if ($b['payment_option'] === 'pay_driver') {
-                // F9: the fare is owed. Until US-65 it is only recorded on the booking (Table 2.12).
-                $msg .= sprintf(' %s is owed for this booking.', money($owed));
+                // F9: the fare becomes an outstanding balance (US-65).
+                BalanceService::record((int) $b['customer_id'], (int) $b['booking_id'], 'no_show', $owed, $staffId);
+                $msg .= sprintf(' %s is recorded as an outstanding balance.', money($owed));
             } elseif ($refund > 0) {
                 // F6: refunded to the card that paid.
                 $charge = Database::one("SELECT * FROM payments WHERE booking_id = ? AND purpose = 'fare' AND status = 'succeeded' ORDER BY payment_id LIMIT 1", [$b['booking_id']]);

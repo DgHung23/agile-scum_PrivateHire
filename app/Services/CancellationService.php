@@ -194,8 +194,9 @@ final class CancellationService
                     $msg .= sprintf(' A %s fee was kept.', money($fee));
                 }
             } elseif ($fee > 0) {
-                // F7, F9: pay the driver – the fee is owed. Until US-65 it is only recorded on the booking (Table 2.12).
-                $msg .= sprintf(' The %s fee is recorded on the booking.', money($fee));
+                // F7, F9: pay the driver – the fee becomes an outstanding balance (US-65).
+                BalanceService::record((int) $b['customer_id'], $bookingId, 'cancel_fee', $fee, $staffId);
+                $msg .= sprintf(' The %s fee is recorded as an outstanding balance.', money($fee));
             }
             if ($t['late']) {
                 $msg .= ' This counts as a late cancellation.';

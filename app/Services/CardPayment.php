@@ -76,7 +76,7 @@ final class CardPayment
 
     /**
      * F7: charge a later amount (waiting fee, overtime, extra miles) to the token stored on a
-     * prepaid booking.
+     * prepaid booking. A failed charge becomes an outstanding balance (F9).
      *
      * @return array{ok:bool, message:string}
      */
@@ -88,8 +88,9 @@ final class CardPayment
         $r = CardGateway::charge((string) $booking['payment_token'], $amountPence);
         self::recordPayment((int) $booking['booking_id'], null, 'later_charge', $amountPence, $r['ok'] ? 'succeeded' : 'failed', $r['ref'] ?? null);
         if (!$r['ok']) {
-            // Until US-65 the amount is not collected later and nobody is blocked (Table 2.12).
-            return ['ok' => false, 'message' => "The card was declined for the $what."];
+            // F9: a failed charge after the trip becomes an outstanding balance (US-65).
+            BalanceService::record((int) $booking['customer_id'], (int) $booking['booking_id'], 'failed_charge', $amountPence);
+            return ['ok' => false, 'message' => "The card was declined for the $what; it is recorded as an outstanding balance (F9)."];
         }
         return ['ok' => true, 'message' => ''];
     }
