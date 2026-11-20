@@ -67,6 +67,9 @@ $router->get('/driver', [App\Controllers\Driver\TripController::class, 'index'],
 $router->get('/driver/trips/{id}', [App\Controllers\Driver\TripController::class, 'show'], $driver);
 $router->post('/driver/trips/{id}/status', [App\Controllers\Driver\StatusController::class, 'update'], $driver);
 $router->post('/driver/trips/{id}/payment', [App\Controllers\Driver\CollectionController::class, 'store'], $driver);
+$router->get('/driver/trips/{id}/incident', [App\Controllers\Driver\IncidentController::class, 'form'], $driver);
+$router->post('/driver/trips/{id}/incident', [App\Controllers\Driver\IncidentController::class, 'report'], $driver);
+$router->get('/control/incidents', [App\Controllers\Control\IncidentController::class, 'index'], $control);
 $router->get('/control/live', [App\Controllers\Control\LiveController::class, 'index'], $control);
 $router->post('/control/bookings/{id}/no-show', [App\Controllers\Control\NoShowController::class, 'record'], $control);
 $router->post('/control/bookings/{id}/extend-wait', [App\Controllers\Control\NoShowController::class, 'extend'], $control);

@@ -32,4 +32,7 @@ $leg = $t['service_type'] === 'daily_hire' ? TripStatusService::currentLeg((int)
 <?php elseif ($why): ?>
     <div class="alert info"><?= e($why) ?></div>
 <?php endif; ?>
+<?php if (in_array($t['status'], \App\Services\IncidentService::OPEN_STATUSES, true)): ?>
+    <a class="btn danger block" style="margin-top:.8rem" href="<?= e(url('/driver/trips/' . $t['booking_id'] . '/incident')) ?>">Report incident</a>
+<?php endif; ?>
 <?= \App\Core\View::partial('driver/trip_extra', ['t' => $t, 'now' => $now]) ?>

@@ -13,7 +13,7 @@ use App\Services\ShiftCalendar;
  * US-32 View Assigned Trips (H5, H11, N5). Drivers only see their own trips; there is no way to
  * pick, accept or refuse a trip and no on/off switch (H5).
  */
-final class TripController extends Controller
+class TripController extends Controller
 {
     protected string $layout = 'layouts/driver';
 

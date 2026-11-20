@@ -12,6 +12,7 @@ return [
         ['Dispatch queue', '/control/queue'],
         ['Live trips', '/control/live'],
         ['Reassign alerts', '/control/alerts'],
+        ['Incidents', '/control/incidents'],
         ['Vehicles', '/control/vehicles'],
         ['Drivers', '/control/drivers'],
     ],
