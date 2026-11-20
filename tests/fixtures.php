@@ -13,7 +13,7 @@ function with_rollback(callable $fn): void
     $pdo = Database::pdo();
     $pdo->beginTransaction();
     try {
-        foreach (['notifications', 'booking_fees', 'outstanding_balances', 'payment_links', 'payments', 'booking_legs', 'bookings'] as $table) {
+        foreach (['incidents', 'booking_changes', 'notifications', 'booking_fees', 'outstanding_balances', 'payment_links', 'payments', 'booking_legs', 'bookings'] as $table) {
             $pdo->exec("DELETE FROM $table" . ($table === 'notifications' ? ' WHERE booking_id IS NOT NULL' : ''));
         }
         $fn();
