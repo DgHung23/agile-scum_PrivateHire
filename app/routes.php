@@ -60,6 +60,8 @@ $admin = ['roles' => ['admin']];
 $router->get('/admin/staff', [App\Controllers\Admin\StaffAccountController::class, 'index'], $admin);
 $router->get('/admin/staff/new', [App\Controllers\Admin\StaffAccountController::class, 'create'], $admin);
 $router->post('/admin/staff', [App\Controllers\Admin\StaffAccountController::class, 'store'], $admin);
+$router->get('/admin/staff/{id}/link', [App\Controllers\Admin\StaffAccountController::class, 'linkForm'], $admin);
+$router->post('/admin/staff/{id}/link', [App\Controllers\Admin\StaffAccountController::class, 'link'], $admin);
 $driver = ['roles' => ['driver']];
 $router->get('/driver', [App\Controllers\Driver\TripController::class, 'index'], $driver);
 $router->get('/driver/trips/{id}', [App\Controllers\Driver\TripController::class, 'show'], $driver);

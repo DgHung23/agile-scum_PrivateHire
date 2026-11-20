@@ -10,6 +10,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Session;
 use App\Services\LoginThrottle;
+use App\Services\StaffAccountService;
 
 /**
  * US-61 Log In to Staff App. One staff app for all roles; after log-in each role sees only its
@@ -44,7 +45,7 @@ final class StaffAuthController extends Controller
         $s = Database::one('SELECT * FROM staff_accounts WHERE email = ?', [$email]);
         if ($s && $s['is_locked']) {
             // M4: an account locked by Admin cannot log in.
-            $this->back('/staff/login', ['email' => 'This account is locked. Please contact the Admin.'], $_POST);
+            $this->back('/staff/login', ['email' => StaffAccountService::loginRefusal($s)], $_POST);
         }
         if ($s && LoginThrottle::isLocked($s)) {
             $this->back('/staff/login', ['email' => 'Too many wrong attempts. The account is locked for ' . LoginThrottle::LOCK_MINUTES . ' minutes.'], $_POST);
@@ -54,6 +55,11 @@ final class StaffAuthController extends Controller
                 Audit::log('login_locked', 'staff_account', (int) $s['staff_id'], 'Five wrong passwords', [], (int) $s['staff_id']);
             }
             $this->back('/staff/login', $wrong, $_POST);
+        }
+
+        // M3: a Driver account is refused until Admin has linked it to a driver profile (US-59).
+        if ($refusal = StaffAccountService::loginRefusal($s)) {
+            $this->back('/staff/login', ['email' => $refusal], $_POST);
         }
 
         LoginThrottle::succeed('staff_accounts', 'staff_id', (int) $s['staff_id']);
