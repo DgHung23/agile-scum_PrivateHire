@@ -65,6 +65,7 @@ final class IncidentService
                 'reported_at'              => Clock::sql(),
             ]);
             Audit::log('incident_reported', 'incident', $id, $reason, ['booking_id' => $bookingId, 'group' => $group, 'status' => $b['status']], $staffId);
+            IncidentHandling::applyBreakdown($id);
             Events::dispatch('incident.reported', $id);
             return ['ok' => true, 'message' => 'Control Centre has been alerted and will call you. If anyone is injured or in danger, call 999 first.', 'incident_id' => $id];
         });
