@@ -6,6 +6,7 @@
 <div class="grid grid-2">
     <div class="card">
         <dl class="kv">
+            <?php if ($incidents): ?><dt>Incidents</dt><dd><?php foreach ($incidents as $inc): ?><span class="badge err"><?= e($inc['reason']) ?></span> on <?= e($inc['booking_ref']) ?>, <?= e(dt($inc['reported_at'], 'j M Y')) ?><br><?php endforeach; ?></dd><?php endif; ?>
             <dt>Mobile</dt><dd><?= e($customer['mobile']) ?></dd>
             <dt>Email</dt><dd><?= e($customer['email'] ?? '–') ?></dd>
             <dt>Address</dt><dd><?= e($customer['address_line']) ?>, <?= e($customer['postcode']) ?></dd>
