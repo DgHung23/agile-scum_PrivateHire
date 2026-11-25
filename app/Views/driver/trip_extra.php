@@ -4,7 +4,7 @@ use App\Core\Money;
 use App\Services\DriverCollection;
 use App\Services\TripStatusService;
 
-if ($t['payment_option'] !== 'pay_driver' || $t['status'] !== 'completed') {
+if ($t['status'] !== 'completed' || ($t['payment_option'] !== 'pay_driver' && DriverCollection::prepaidShortfall($t) <= 0 && !DriverCollection::recorded((int) $t['booking_id']))) {
     return;
 }
 $paid = DriverCollection::recorded((int) $t['booking_id']);
