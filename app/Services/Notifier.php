@@ -64,6 +64,18 @@ final class Notifier
         self::send($b, $c, 'Booking ' . $b['booking_ref'] . ' cancelled', $lines, 'booking_cancelled');
     }
 
+    /** G5 / US-37: the booking was amended, with what changed and how the price difference was settled. */
+    public static function amended(int $bookingId, array $changes, string $settlement): void
+    {
+        $b = Booking::find($bookingId);
+        $c = Database::one('SELECT * FROM customers WHERE customer_id = ?', [$b['customer_id']]);
+        $lines = array_merge(['Booking ' . $b['booking_ref'] . ' has been amended.'], $changes, [
+            'New price: ' . money(Money::toPence($b['total_amount'])) . '.',
+            $settlement,
+        ]);
+        self::send($b, $c, 'Booking ' . $b['booking_ref'] . ' amended', $lines, 'booking_amended');
+    }
+
     /** Send by the booking's channel: email only for online bookings that chose it (G1, B3). */
     public static function send(array $b, array $c, string $subject, array $lines, string $type): void
     {

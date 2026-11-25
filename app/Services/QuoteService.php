@@ -24,9 +24,12 @@ final class QuoteService
     }
 
     /**
+     * $tariff, $excludeBookingId and $fixedPickupAt are used when a booking is amended (US-37): the tariff of the
+     * booking applies (E9), the booking does not block itself and an unchanged pickup is not checked again.
+     *
      * @return array{errors:array<string,string>, draft:?array, availability:?array, alternatives:?array}
      */
-    public function build(array $in, bool $online, DateTimeImmutable $now): array
+    public function build(array $in, bool $online, DateTimeImmutable $now, ?array $tariff = null, ?int $excludeBookingId = null, ?string $fixedPickupAt = null): array
     {
         $errors = [];
         $service = $in['service'] ?? '';
@@ -54,7 +57,9 @@ final class QuoteService
         // When: ASAP or a date and time.
         $when = ($in['when'] ?? 'advance') === 'asap' && $service !== 'daily_hire' ? 'asap' : 'advance';
         $pickupAt = null;
-        if ($when === 'asap') {
+        if ($fixedPickupAt !== null) {
+            $pickupAt = new DateTimeImmutable($fixedPickupAt);
+        } elseif ($when === 'asap') {
             $pickupAt = $now->modify('+' . self::ASAP_ETA_MINUTES . ' minutes');
         } else {
             $pickupAt = DateTimeImmutable::createFromFormat('Y-m-d H:i', trim(($in['date'] ?? '') . ' ' . ($in['time'] ?? ''))) ?: null;
@@ -98,7 +103,7 @@ final class QuoteService
         }
 
         $draft['pickup_at'] = $pickupAt->format('Y-m-d H:i:s');
-        $tariff = Tariff::current();
+        $tariff = $tariff ?? Tariff::current();
         $calc = new FareCalculator($tariff);
         $draft['tariff_id'] = $tariff['tariff_id'];
         $draft['quote'] = $calc->quote([
@@ -117,7 +122,7 @@ final class QuoteService
         $start = $when === 'asap' ? $now : $pickupAt;
         $windows = AvailabilityService::windows($start, $draft['duration'], (float) ($draft['hire_days'] ?? 0));
         $samePair = $draft['hire_type'] === 'away';
-        $availability = $this->availability->check($cab, $windows, $samePair);
+        $availability = $this->availability->check($cab, $windows, $samePair, $excludeBookingId);
         $alternatives = null;
         if (!$availability['available']) {
             $alternatives = $this->availability->alternatives($cab, $start, $draft['duration'], (float) ($draft['hire_days'] ?? 0), $passengers, $samePair, $now);
