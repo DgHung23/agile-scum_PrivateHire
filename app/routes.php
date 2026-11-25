@@ -70,6 +70,10 @@ $router->post('/driver/trips/{id}/payment', [App\Controllers\Driver\CollectionCo
 $router->get('/driver/trips/{id}/incident', [App\Controllers\Driver\IncidentController::class, 'form'], $driver);
 $router->post('/driver/trips/{id}/incident', [App\Controllers\Driver\IncidentController::class, 'report'], $driver);
 $router->get('/control/incidents', [App\Controllers\Control\IncidentController::class, 'index'], $control);
+$router->get('/control/incidents/{id}', [App\Controllers\Control\IncidentController::class, 'show'], $control);
+$router->post('/control/incidents/{id}/replace', [App\Controllers\Control\IncidentController::class, 'replace'], $control);
+$router->post('/control/incidents/{id}/close', [App\Controllers\Control\IncidentController::class, 'close'], $control);
+$router->post('/control/incidents/{id}/evidence', [App\Controllers\Control\IncidentController::class, 'evidence'], $control);
 $router->get('/control/live', [App\Controllers\Control\LiveController::class, 'index'], $control);
 $router->post('/control/bookings/{id}/no-show', [App\Controllers\Control\NoShowController::class, 'record'], $control);
 $router->post('/control/bookings/{id}/extend-wait', [App\Controllers\Control\NoShowController::class, 'extend'], $control);

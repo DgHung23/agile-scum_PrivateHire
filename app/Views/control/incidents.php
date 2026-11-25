@@ -4,7 +4,7 @@
     <div class="alert success">No incident is waiting for Control Centre.</div>
 <?php else: ?>
     <table class="data">
-        <thead><tr><th>Reported</th><th>Trip</th><th>Driver</th><th>Group</th><th>Reason</th><th>Reports by this driver</th></tr></thead>
+        <thead><tr><th>Reported</th><th>Trip</th><th>Driver</th><th>Group</th><th>Reason</th><th>Reports by this driver</th><th></th></tr></thead>
         <tbody>
         <?php foreach ($incidents as $i): ?>
             <tr class="late">
@@ -14,6 +14,7 @@
                 <td><span class="badge err"><?= e(\App\Services\IncidentService::GROUPS[$i['incident_group']]['label']) ?></span></td>
                 <td><?= e($i['reason']) ?></td>
                 <td><?= (int) ($counts[(int) $i['driver_id']] ?? 0) ?></td>
+                <td><a class="btn small" href="<?= e(url('/control/incidents/' . $i['incident_id'])) ?>">Handle</a></td>
             </tr>
         <?php endforeach; ?>
         </tbody>

@@ -127,6 +127,7 @@ final class CallerController extends Controller
             'stats'    => $stats,
             'call'     => CallerVerification::current(),
             'owed'     => BalanceService::owed((int) $id),
+            'incidents' => \App\Services\IncidentHandling::forCustomer((int) $id),
         ]);
     }
 
