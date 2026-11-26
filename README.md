@@ -42,3 +42,20 @@ C:\xampp\php\php.exe tests\run.php
 Business rules are referenced by their codes (A1 to N5) and user stories by their IDs (US-xx),
 as in the group report. See `docs/` for the architecture, the data model and the connector contracts,
 and `CONTRIBUTING.md` for the branch and review rules.
+
+## What is in this release (stories Done, Sprints 1 to 3)
+
+| Area | Stories |
+|---|---|
+| Accounts | US-01, US-02, US-03, US-63 |
+| Quote and booking | US-11, US-12, US-13, US-14, US-15, US-19 |
+| Payment and balances | US-17, US-22, US-65 |
+| Messages | US-23, US-24 |
+| Amend and cancel (customer) | US-35, US-36, US-37 |
+| Call Centre | US-04, US-05, US-06, US-08, US-21, US-38, US-39 |
+| Control Centre | US-27, US-28, US-29, US-30, US-31, US-66 |
+| Driver | US-32, US-33, US-34 |
+| Fleet, drivers and staff accounts | US-55, US-56, US-58, US-59, US-61 |
+
+These are the 39 stories Done in Sprints 1 to 3. The other stories of the Product Backlog (for example US-40 and US-67) are planned for Sprint 4 and are not built in this release.
+Sprint summaries are in `docs/sprints/`, the analysis notes in `docs/analysis/` and the test cases in `docs/test-cases/`.
