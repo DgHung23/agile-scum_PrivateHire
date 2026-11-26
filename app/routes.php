@@ -105,6 +105,10 @@ $router->post('/callcentre/customers/{id}/balance-link', [App\Controllers\CallCe
 $router->get('/callcentre/links/{id}', [App\Controllers\CallCentre\PaymentLinkController::class, 'status'], $callcentre);
 $router->post('/callcentre/links/{id}/resend', [App\Controllers\CallCentre\PaymentLinkController::class, 'resend'], $callcentre);
 $router->post('/callcentre/links/{id}/pay-driver', [App\Controllers\CallCentre\PaymentLinkController::class, 'payDriver'], $callcentre);
+$router->get('/callcentre/bookings/{ref}/amend', [App\Controllers\CallCentre\AmendForCustomerController::class, 'form'], $callcentre);
+$router->post('/callcentre/bookings/{ref}/amend', [App\Controllers\CallCentre\AmendForCustomerController::class, 'review'], $callcentre);
+$router->get('/callcentre/bookings/{ref}/amend/review', [App\Controllers\CallCentre\AmendForCustomerController::class, 'reviewPage'], $callcentre);
+$router->post('/callcentre/bookings/{ref}/amend/confirm', [App\Controllers\CallCentre\AmendForCustomerController::class, 'confirm'], $callcentre);
 $router->get('/callcentre/bookings/{ref}/cancel', [App\Controllers\CallCentre\CancelForCustomerController::class, 'form'], $callcentre);
 $router->post('/callcentre/bookings/{ref}/cancel', [App\Controllers\CallCentre\CancelForCustomerController::class, 'cancel'], $callcentre);
 
