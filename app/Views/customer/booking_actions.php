@@ -6,6 +6,14 @@ use App\Services\CancellationService;
 $terms = CancellationService::terms($b, Clock::now());
 $byDay = $b['service_type'] === 'daily_hire' && $b['daily_hire_type'] === 'london' && in_array($b['status'], ['confirmed', 'driver_assigned', 'en_route'], true);
 ?>
+<?php $amend = \App\Services\AmendmentService::terms($b, Clock::now()); ?>
+<?php if ($amend['allowed']): ?>
+    <div class="card">
+        <h2>Amend</h2>
+        <p class="hint"><?= e($amend['message']) ?></p>
+        <a class="btn secondary" href="<?= e(url('/my/bookings/' . $b['booking_ref'] . '/amend')) ?>">Amend booking</a>
+    </div>
+<?php endif; ?>
 <?php if ($terms['allowed'] || $byDay): ?>
     <div class="card">
         <h2>Cancel</h2>

@@ -23,10 +23,21 @@ final class DriverCollection
         );
     }
 
+    /** What is still unpaid on a prepaid booking, for example a price increase while the driver was on the way (F8). */
+    public static function prepaidShortfall(array $b): int
+    {
+        if ($b['payment_option'] !== 'prepay') {
+            return 0;
+        }
+        $in = Money::toPence((string) Database::value("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE booking_id = ? AND purpose = 'fare' AND direction = 'in' AND status = 'succeeded'", [$b['booking_id']]));
+        $out = Money::toPence((string) Database::value("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE booking_id = ? AND direction = 'refund' AND status = 'succeeded'", [$b['booking_id']]));
+        return max(0, Money::toPence($b['total_amount']) - ($in - $out));
+    }
+
     /** Collection is due once the passenger has been carried and the trip is closed. */
     public static function isDue(array $b): bool
     {
-        return $b['payment_option'] === 'pay_driver' && $b['status'] === 'completed' && !self::recorded((int) $b['booking_id']);
+        return ($b['payment_option'] === 'pay_driver' || self::prepaidShortfall($b) > 0) && $b['status'] === 'completed' && !self::recorded((int) $b['booking_id']);
     }
 
     /** @return array{ok:bool, message:string} */

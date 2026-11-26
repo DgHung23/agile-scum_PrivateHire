@@ -32,6 +32,10 @@ $router->get('/my/bookings', [App\Controllers\MyBookingsController::class, 'inde
 $router->get('/my/bookings/{ref}', [App\Controllers\MyBookingsController::class, 'show'], $customer);
 $router->get('/my/bookings/{ref}/cancel', [App\Controllers\CancelController::class, 'form'], $customer);
 $router->post('/my/bookings/{ref}/cancel', [App\Controllers\CancelController::class, 'cancel'], $customer);
+$router->get('/my/bookings/{ref}/amend', [App\Controllers\AmendController::class, 'form'], $customer);
+$router->post('/my/bookings/{ref}/amend', [App\Controllers\AmendController::class, 'review'], $customer);
+$router->get('/my/bookings/{ref}/amend/review', [App\Controllers\AmendController::class, 'reviewPage'], $customer);
+$router->post('/my/bookings/{ref}/amend/confirm', [App\Controllers\AmendController::class, 'confirm'], $customer);
 $router->get('/my/balance', [App\Controllers\BalanceController::class, 'show'], $customer);
 $router->post('/my/balance/pay', [App\Controllers\BalanceController::class, 'pay'], $customer);
 $router->get('/my/balance/receipt/{ref}', [App\Controllers\BalanceController::class, 'receipt'], $customer);

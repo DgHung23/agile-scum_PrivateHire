@@ -226,6 +226,9 @@ final class TripStatusService
     /** What a pay-the-driver customer owes the driver: fare + later charges (F7, F8). */
     public static function amountDue(array $b): int
     {
+        if ($b['payment_option'] === 'prepay') {
+            return DriverCollection::prepaidShortfall($b);
+        }
         $due = Money::toPence($b['total_amount']) + self::laterCharges((int) $b['booking_id']);
         if ($b['service_type'] === 'daily_hire') {
             // I13: hire days cancelled in advance are not collected.
