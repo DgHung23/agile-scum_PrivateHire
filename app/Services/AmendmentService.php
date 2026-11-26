@@ -279,6 +279,21 @@ final class AmendmentService
         }
     }
 
+    /**
+     * US-38: staff amend for an identified caller under the same rules, with a required reason that
+     * is stored with the staff member and the time (I10, M5).
+     *
+     * @return array{ok:bool, message:string, errors?:array<string,string>}
+     */
+    public function amendForStaff(int $bookingId, array $in, int $staffId, string $reason): array
+    {
+        $reason = trim($reason);
+        if ($reason === '') {
+            return ['ok' => false, 'message' => 'Give the reason for the change (I10).', 'errors' => ['reason' => 'Give the reason for the change (I10).']];
+        }
+        return $this->amend($bookingId, $in, 'staff', $staffId, mb_substr($reason, 0, 255));
+    }
+
     /** @return array{ok:bool, message:string} */
     private static function settle(array $b, int $diff, string $stage): array
     {
