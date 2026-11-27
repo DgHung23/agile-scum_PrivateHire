@@ -5,3 +5,6 @@ config/config.local.php
 Thumbs.db
 .idea/
 .vscode/
+
+# design tooling (taste-skill checks, screenshots)
+.taste-skill/
