@@ -9,10 +9,8 @@ $current = '/' . trim(substr(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_P
 <!doctype html>
 <html lang="en-GB">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<?= \App\Core\View::partial('partials/head') ?>
     <title><?= e(($title ?? '') !== '' ? $title . ' · ' : '') ?>Staff · PrivateHire Cars</title>
-    <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
     <?php if (!empty($refresh)): ?><meta http-equiv="refresh" content="<?= (int) $refresh ?>"><?php endif; ?>
 </head>
 <body>
@@ -25,7 +23,7 @@ $current = '/' . trim(substr(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_P
             <?php foreach ($items as [$label, $path]): ?>
                 <a class="item <?= $current === $path || str_starts_with($current, $path . '/') ? 'active' : '' ?>" href="<?= e(url($path)) ?>"><?= e($label) ?></a>
             <?php endforeach; ?>
-            <form method="post" action="<?= e(url('/staff/logout')) ?>" style="margin-top:1rem">
+            <form method="post" action="<?= e(url('/staff/logout')) ?>" style="margin-top:24px">
                 <?= csrf_field() ?><button class="btn small secondary">Log out</button>
             </form>
         <?php endif; ?>

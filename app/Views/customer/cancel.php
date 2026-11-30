@@ -9,7 +9,7 @@
                 <h2>Choose the day to cancel</h2>
                 <p class="hint">Each day is charged under the time band of its own start (I13).</p>
                 <?php foreach ($legs as $l): $leg = $l['leg']; $t = $l['terms']; ?>
-                    <div class="spread" style="border-top:1px solid #e2e8ea;padding:.6rem 0">
+                    <div class="spread" style="border-top:1px solid var(--hairline);padding:12px 0">
                         <div>
                             <b>Day <?= (int) $leg['day_number'] ?></b> – <?= e(dt($leg['leg_date'] . ' ' . substr($b['pickup_at'], 11), 'D j M H:i')) ?><br>
                             <span class="hint"><?= e($leg['status'] === 'cancelled' ? 'Cancelled' : $t['message']) ?></span>
