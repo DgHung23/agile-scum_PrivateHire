@@ -2,7 +2,7 @@
 /**
  * Customer app layout (Visitor and Customer). Works on a laptop and a phone-width screen (DoD S9).
  * Optional view data: $landing (full-width page, no container), $description, $head (extra <head> tags),
- * $credits (photo credit line for the footer).
+ * $credits (photo credit line for the footer), $closing (a partial shown at the top of the footer).
  */
 $customer = \App\Core\Auth::customer();
 $here = '/' . trim(substr(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), strlen(base_path())), '/');
@@ -19,9 +19,9 @@ $navLink = static function (string $path, string $label) use ($here): string {
     <meta name="description" content="<?= e($description ?? 'Fixed-price minicabs and airport transfers in London. Book online and save 15%.') ?>">
     <?= $head ?? '' ?>
 </head>
-<body class="site">
-<?= \App\Core\View::partial('partials/devbar') ?>
-<header class="topbar">
+<body class="site<?= !empty($landing) ? ' landing' : '' ?>">
+<header class="topbar nav">
+    <?= \App\Core\View::partial('partials/devbar') ?>
     <div class="inner">
         <a class="brand" href="<?= e(url('/')) ?>">PrivateHire<span>Cars</span></a>
         <nav aria-label="Main">
@@ -52,7 +52,8 @@ $navLink = static function (string $path, string $label) use ($here): string {
     <?= $content ?>
 </main>
 <?php endif; ?>
-<footer class="footer">
+<footer class="footer<?= !empty($closing) ? ' closing' : '' ?>">
+    <?= !empty($closing) ? \App\Core\View::partial($closing, get_defined_vars()) : '' ?>
     <div class="footer-inner">
         <div class="footer-cols">
             <div>
