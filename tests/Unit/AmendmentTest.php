@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Adapters\CardGateway;
+use App\Adapters\RouteService;
 use App\Core\Clock;
 use App\Core\Database;
 use App\Models\Booking;
@@ -180,6 +181,45 @@ return [
             $c = Database::one('SELECT * FROM booking_changes WHERE booking_id = ?', [$id]);
             assert_same(['staff_amend', 2, 'Caller has one fewer passenger'], [$c['change_type'], (int) $c['changed_by_staff_id'], $c['reason']]);
             assert_same('Caller has one fewer passenger', Database::value("SELECT reason FROM audit_logs WHERE action = 'booking_amended' AND entity_id = ? AND actor_staff_id = 2", [$id]));
+        });
+    },
+    'I4 an extra stop is added to the same booking and the price follows the longer route' => function () use ($book, $form) {
+        with_rollback(function () use ($book, $form) {
+            $id = $book('pay_driver');
+            $before = Booking::find($id);
+            $r = (new AmendmentService())->amend($id, $form(['via_place_id' => 4]), 'customer');
+            assert_true($r['ok'], $r['message']);
+            $b = Booking::find($id);
+            assert_same(4, (int) $b['via_place_id']);
+            assert_true($b['via_address'] !== '', 'the address of the stop is stored');
+            assert_same(RouteService::routeMiles([1, 4, 2]), (float) $b['distance_miles']);
+            assert_true((float) $b['total_amount'] > (float) $before['total_amount'], 'the longer route costs more');
+        });
+    },
+    'I4 once the driver is En Route an extra stop is still allowed and the driver collects the difference' => function () use ($book, $form) {
+        with_rollback(function () use ($book, $form) {
+            $id = $book('card');
+            Database::query("UPDATE bookings SET status = 'en_route', driver_id = 7, vehicle_id = 4 WHERE booking_id = ?", [$id]);
+            $r = (new AmendmentService())->amend($id, $form(['via_place_id' => 4]), 'customer');
+            assert_true($r['ok'], $r['message']);
+            assert_true(str_contains($r['message'], 'driver collects'));
+            assert_same(4, (int) Booking::find($id)['via_place_id']);
+        });
+    },
+    'I4 the extra stop must differ from the pickup and the destination, and it can be removed again' => function () use ($book, $form) {
+        with_rollback(function () use ($book, $form) {
+            $id = $book('pay_driver');
+            foreach ([1, 2] as $same) {
+                $r = (new AmendmentService())->amend($id, $form(['via_place_id' => $same]), 'customer');
+                assert_false($r['ok']);
+                assert_true(isset($r['errors']['via_place_id']));
+            }
+            $price = Booking::find($id)['total_amount'];
+            assert_true((new AmendmentService())->amend($id, $form(['via_place_id' => 4]), 'customer')['ok']);
+            assert_true((new AmendmentService())->amend($id, $form(['via_place_id' => '']), 'customer')['ok']);
+            $b = Booking::find($id);
+            assert_same(null, $b['via_place_id']);
+            assert_same($price, $b['total_amount']);
         });
     },
 ];

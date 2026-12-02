@@ -81,6 +81,8 @@ final class QuoteService
             'pickup_address'  => $pickup ? $pickup['name'] . ', ' . $pickup['area'] : '',
             'dropoff_place_id' => null,
             'dropoff_address'  => null,
+            'via_place_id'   => null,
+            'via_address'    => null,
             'airport_pickup' => false,
             'meet_greet'    => false,
             'flight_number' => null,
@@ -151,8 +153,20 @@ final class QuoteService
         }
         $draft['dropoff_place_id'] = $drop['place_id'];
         $draft['dropoff_address'] = $drop['name'] . ', ' . $drop['area'];
+        // I4: an optional extra stop on the way (added by amending, US-37).
+        $via = null;
+        if (!empty($in['via_place_id'])) {
+            $via = RouteService::place((int) $in['via_place_id']);
+            if (!$via || $via['place_id'] === $drop['place_id'] || ($pickup && $via['place_id'] === $pickup['place_id'])) {
+                $errors['via_place_id'] = 'The extra stop must be different from the pickup and the destination.';
+                return $draft;
+            }
+            $draft['via_place_id'] = $via['place_id'];
+            $draft['via_address'] = $via['name'] . ', ' . $via['area'];
+        }
         if ($pickup) {
-            $draft['miles'] = RouteService::miles((int) $pickup['place_id'], (int) $drop['place_id']);
+            $route = array_filter([$pickup['place_id'], $via['place_id'] ?? null, $drop['place_id']]);
+            $draft['miles'] = RouteService::routeMiles(array_values($route));
             $draft['duration'] = AvailabilityService::transferMinutes($draft['miles']);
             $draft['airport_pickup'] = $service === 'airport' && $pickup['place_type'] === 'airport';
             $draft['airport_type'] = $pickup['airport_type'];
