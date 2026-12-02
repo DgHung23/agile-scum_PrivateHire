@@ -10,6 +10,7 @@
         <?php if ($b['service_type'] === 'daily_hire'): ?>
             <dt>Planned route</dt><dd><?= e($b['planned_itinerary']) ?></dd>
         <?php else: ?>
+            <?php if (!empty($b['via_address'])): ?><dt>Extra stop</dt><dd><?= e($b['via_address']) ?></dd><?php endif; ?>
             <dt>Destination</dt><dd><?= e($b['dropoff_address']) ?></dd>
         <?php endif; ?>
         <dt>When</dt><dd><?= $b['booking_type'] === 'asap' ? 'As soon as possible – about ' . e(dt($b['pickup_at'], 'H:i')) : e(dt($b['pickup_at'])) ?></dd>

@@ -17,6 +17,7 @@ $note = FlightService::driverNote($t);
             <dt>Planned route</dt><dd><?= e($t['planned_itinerary']) ?></dd>
             <dt>Hire</dt><dd><?= e(rtrim(rtrim($t['hire_days'], '0'), '.')) ?> day(s), <?= $t['daily_hire_type'] === 'away' ? 'trip away' : 'in London' ?>, <?= e($t['planned_miles']) ?> planned miles</dd>
         <?php else: ?>
+            <?php if (!empty($t['via_address'])): ?><dt>Extra stop</dt><dd><?= e($t['via_address']) ?></dd><?php endif; ?>
             <dt>To</dt><dd><?= e($t['dropoff_address']) ?></dd>
         <?php endif; ?>
         <?php if ($t['flight_number']): ?><dt>Flight</dt><dd><?= e($t['flight_number']) ?><?= $t['actual_landing_at'] ? ', landed ' . e(dt($t['actual_landing_at'], 'H:i')) : '' ?></dd><?php endif; ?>

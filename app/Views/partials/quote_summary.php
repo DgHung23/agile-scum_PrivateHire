@@ -10,6 +10,7 @@ $q = $draft['quote'];
         <dt>Hire</dt><dd><?= e($draft['hire_days'] == 0.5 ? 'Half a day' : $draft['hire_days'] . ' day(s)') ?>, <?= $draft['hire_type'] === 'away' ? 'trip away' : 'in London' ?></dd>
         <dt>Planned miles</dt><dd><?= e($draft['planned_miles']) ?></dd>
     <?php else: ?>
+        <?php if (!empty($draft['via_address'])): ?><dt>Extra stop</dt><dd><?= e($draft['via_address']) ?></dd><?php endif; ?>
         <dt>Destination</dt><dd><?= e($draft['dropoff_address']) ?></dd>
         <dt>Distance</dt><dd><?= e($draft['miles']) ?> miles</dd>
     <?php endif; ?>

@@ -15,6 +15,7 @@ $feeNames = ['waiting' => 'Waiting fee', 'overtime' => 'Overtime', 'extra_miles'
             <dt>Service</dt><dd><?= e(Booking::serviceLabel($b)) ?> · <?= e(ucfirst(str_replace('_', '-', $b['channel']))) ?></dd>
             <dt>When</dt><dd><?= e(dt($b['pickup_at'])) ?><?= $b['booking_type'] === 'asap' ? ' (ASAP)' : '' ?></dd>
             <dt>From</dt><dd><?= e($b['pickup_address']) ?></dd>
+            <?php if (!empty($b['via_address'])): ?><dt>Extra stop</dt><dd><?= e($b['via_address']) ?></dd><?php endif; ?>
             <dt><?= $b['service_type'] === 'daily_hire' ? 'Route' : 'To' ?></dt><dd><?= e($b['service_type'] === 'daily_hire' ? $b['planned_itinerary'] : $b['dropoff_address']) ?></dd>
             <?php if ($b['flight_number']): ?><dt>Flight</dt><dd><?= e($b['flight_number']) ?><?= $b['meet_and_greet'] ? ', meet &amp; greet' : '' ?></dd><?php endif; ?>
             <dt>Cab</dt><dd><?= e($b['cab_name']) ?>, <?= (int) $b['passengers'] ?> passenger(s)</dd>

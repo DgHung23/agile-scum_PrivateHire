@@ -11,6 +11,7 @@ $others = array_filter($candidates, fn ($c) => !$c['eligible']);
         <dl class="kv">
             <dt>Pickup</dt><dd><?= e(dt($b['pickup_at'])) ?><?= $b['booking_type'] === 'asap' ? ' <span class="badge err">ASAP</span>' : '' ?></dd>
             <dt>From</dt><dd><?= e($b['pickup_address']) ?></dd>
+            <?php if (!empty($b['via_address'])): ?><dt>Extra stop</dt><dd><?= e($b['via_address']) ?></dd><?php endif; ?>
             <dt><?= $b['service_type'] === 'daily_hire' ? 'Route' : 'To' ?></dt><dd><?= e($b['service_type'] === 'daily_hire' ? $b['planned_itinerary'] : $b['dropoff_address']) ?></dd>
             <dt>Service</dt><dd><?= e(Booking::serviceLabel($b)) ?><?= $b['hire_days'] ? ', ' . e(rtrim(rtrim($b['hire_days'], '0'), '.')) . ' day(s)' : '' ?> · about <?= (int) $b['duration_minutes'] ?> min</dd>
             <dt>Cab</dt><dd><?= e($b['cab_name']) ?>, <?= (int) $b['passengers'] ?> passenger(s)</dd>

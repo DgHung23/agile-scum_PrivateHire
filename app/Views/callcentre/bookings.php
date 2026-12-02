@@ -21,7 +21,7 @@ use App\Models\Booking;
                 <td><a href="<?= e(url('/callcentre/bookings/' . $b['booking_ref'])) ?>"><b><?= e($b['booking_ref']) ?></b></a></td>
                 <td><?= e(dt($b['pickup_at'], 'D j M Y')) ?></td>
                 <td><?= e(dt($b['pickup_at'], 'H:i')) ?></td>
-                <td><?= e($b['pickup_address']) ?> → <?= e($b['service_type'] === 'daily_hire' ? $b['planned_itinerary'] : $b['dropoff_address']) ?></td>
+                <td><?= e($b['pickup_address']) ?> → <?= !empty($b['via_address']) ? e($b['via_address']) . ' → ' : '' ?><?= e($b['service_type'] === 'daily_hire' ? $b['planned_itinerary'] : $b['dropoff_address']) ?></td>
                 <td><span class="badge <?= ['completed' => 'ok', 'cancelled' => 'err', 'no_show' => 'err'][$b['status']] ?? 'info' ?>"><?= e(Booking::STATUS_LABELS[$b['status']]) ?></span></td>
                 <td><?= money(Money::toPence($b['total_amount'])) ?></td>
                 <td><?= e(ucfirst(str_replace('_', '-', $b['channel']))) ?></td>
