@@ -18,6 +18,7 @@ $feeNames = ['waiting' => 'Waiting fee', 'overtime' => 'Overtime', 'extra_miles'
                 <dt>Planned route</dt><dd><?= e($b['planned_itinerary']) ?></dd>
                 <dt>Hire</dt><dd><?= e(rtrim(rtrim($b['hire_days'], '0'), '.')) ?> day(s), <?= $b['daily_hire_type'] === 'away' ? 'trip away' : 'in London' ?></dd>
             <?php else: ?>
+                <?php if (!empty($b['via_address'])): ?><dt>Extra stop</dt><dd><?= e($b['via_address']) ?></dd><?php endif; ?>
                 <dt>Destination</dt><dd><?= e($b['dropoff_address']) ?></dd>
             <?php endif; ?>
             <dt>When</dt><dd><?= e(dt($b['pickup_at'])) ?><?= $b['booking_type'] === 'asap' ? ' (ASAP)' : '' ?></dd>

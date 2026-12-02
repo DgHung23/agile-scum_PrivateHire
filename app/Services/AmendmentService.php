@@ -58,6 +58,7 @@ final class AmendmentService
             'cab_type'        => $b['type_code'],
             'pickup_place_id' => $b['pickup_place_id'],
             'dropoff_place_id' => $b['dropoff_place_id'],
+            'via_place_id'    => $b['via_place_id'],
             'flight_number'   => $b['flight_number'],
             'meet_greet'      => (bool) $b['meet_and_greet'],
         ];
@@ -96,7 +97,7 @@ final class AmendmentService
         $merged = $orig;
 
         if ($terms['stage'] === 'before') {
-            $editable = ['service', 'pickup_place_id', 'dropoff_place_id', 'passengers', 'cab_type', 'flight_number', 'hire_days', 'hire_type', 'stops'];
+            $editable = ['service', 'pickup_place_id', 'dropoff_place_id', 'via_place_id', 'passengers', 'cab_type', 'flight_number', 'hire_days', 'hire_type', 'stops'];
             if (!$terms['time_locked']) {
                 $editable = array_merge($editable, ['when', 'date', 'time']);
             }
@@ -118,7 +119,7 @@ final class AmendmentService
             }
         } else {
             // I4: En Route - only the destination or an extra stop.
-            foreach (['dropoff_place_id', 'stops'] as $k) {
+            foreach (['dropoff_place_id', 'via_place_id', 'stops'] as $k) {
                 if (array_key_exists($k, $in)) {
                     $merged[$k] = $in[$k];
                 }
@@ -159,6 +160,9 @@ final class AmendmentService
         }
         if ((string) $b['dropoff_address'] !== (string) $d['dropoff_address']) {
             $out[] = 'Destination: ' . ($b['dropoff_address'] ?? '–') . ' → ' . ($d['dropoff_address'] ?? '–');
+        }
+        if ((string) $b['via_address'] !== (string) ($d['via_address'] ?? '')) {
+            $out[] = 'Extra stop: ' . ($b['via_address'] ?: '–') . ' → ' . ($d['via_address'] ?: '–');
         }
         if ($b['pickup_at'] !== $d['pickup_at'] && $d['when'] !== 'asap') {
             $out[] = 'Pickup time: ' . dt($b['pickup_at'], 'D j M H:i') . ' → ' . dt($d['pickup_at'], 'D j M H:i');
@@ -217,6 +221,8 @@ final class AmendmentService
                     'dropoff_place_id'  => $d['dropoff_place_id'],
                     'pickup_address'    => $d['pickup_address'],
                     'dropoff_address'   => $d['dropoff_address'],
+                    'via_place_id'      => $d['via_place_id'],
+                    'via_address'       => $d['via_address'],
                     'pickup_at'         => $d['when'] === 'asap' ? $b['pickup_at'] : $d['pickup_at'],
                     'duration_minutes'  => (int) $d['duration'],
                     'passengers'        => (int) $d['passengers'],

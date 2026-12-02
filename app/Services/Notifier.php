@@ -20,7 +20,7 @@ final class Notifier
         $b = Booking::find($bookingId);
         $c = Database::one('SELECT * FROM customers WHERE customer_id = ?', [$b['customer_id']]);
         $when = $b['booking_type'] === 'asap' ? 'as soon as possible (about ' . dt($b['pickup_at'], 'H:i') . ')' : dt($b['pickup_at'], 'D j M Y') . ' at ' . dt($b['pickup_at'], 'H:i');
-        $to = $b['service_type'] === 'daily_hire' ? 'Route: ' . $b['planned_itinerary'] : 'To: ' . $b['dropoff_address'];
+        $to = $b['service_type'] === 'daily_hire' ? 'Route: ' . $b['planned_itinerary'] : ($b['via_address'] ? 'Via: ' . $b['via_address'] . ', to: ' : 'To: ') . $b['dropoff_address'];
         $price = money(Money::toPence($b['total_amount'])) . ($b['payment_option'] === 'pay_driver' ? ' (pay the driver)' : ' (paid)');
 
         $lines = [

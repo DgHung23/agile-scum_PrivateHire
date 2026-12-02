@@ -1,7 +1,8 @@
 <?php
 /**
  * Journey form shared by the customer quote (US-11) and the Call Centre booking (US-08).
- * Variables: $places, $types, $action, optional $draft (to refill), $submitLabel.
+ * Variables: $places, $types, $action, optional $draft (to refill), $submitLabel,
+ * $extraStop (show the extra stop field when amending, I4).
  */
 $f = array_merge($draft['form'] ?? [], \App\Core\Session::get('_old', []));
 $val = fn (string $k, $d = '') => $f[$k] ?? $d;
@@ -45,6 +46,14 @@ $stops = (array) $val('stops', []);
             <?= error_for('dropoff_place_id') ?>
         </div>
     </div>
+
+    <?php if (!empty($extraStop)): ?>
+        <div data-show-for="standard airport hotel">
+            <label for="via_place_id">Extra stop <span class="hint">– optional, on the way to the destination</span></label>
+            <?= $selectPlace('via_place_id', $val('via_place_id'), 'No extra stop') ?>
+            <?= error_for('via_place_id') ?>
+        </div>
+    <?php endif; ?>
 
     <div data-show-for="airport" class="extra-airport">
         <?= \App\Core\View::partial('partials/airport_fields', ['val' => $val]) ?>

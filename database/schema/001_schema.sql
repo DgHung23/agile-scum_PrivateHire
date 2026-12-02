@@ -152,6 +152,8 @@ CREATE TABLE bookings (
     dropoff_place_id      INT UNSIGNED NULL,
     pickup_address        VARCHAR(255) NOT NULL,
     dropoff_address       VARCHAR(255) NULL,
+    via_place_id          INT UNSIGNED NULL,
+    via_address           VARCHAR(255) NULL,
     pickup_at             DATETIME NOT NULL,
     duration_minutes      SMALLINT NOT NULL,
     passengers            TINYINT NOT NULL,
